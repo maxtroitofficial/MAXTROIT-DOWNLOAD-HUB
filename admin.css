@@ -1369,3 +1369,87 @@ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!impo
  #admin-app .we-sidebar{max-height:none!important;overflow:visible!important}
  #admin-app .flash-editor-panel{height:auto!important;min-height:0!important;overflow:visible!important}
 }
+
+
+/* Admin dashboard v3 — consistent workspace hierarchy and usable controls */
+:root{--studio-bg:#f3f5fb;--studio-ink:#1b2740;--studio-muted:#68758c;--studio-line:#dfe5ef;--studio-accent:#6952d9}
+#admin-app{background:var(--studio-bg);color:var(--studio-ink)}
+#admin-app>.topbar{min-height:78px;height:auto;padding:13px 22px;gap:18px}
+#admin-app>.topbar .brand{gap:12px}
+#admin-app>.topbar .brand strong{font-size:18px;letter-spacing:.055em}
+#admin-app>.topbar .top-actions button{transition:transform .16s ease,background .16s ease,border-color .16s ease}
+#admin-app>.topbar .top-actions button:hover{transform:translateY(-1px);background:#ffffff25!important}
+#admin-app>.topbar .top-actions #save:hover{background:#07977c!important}
+#admin-app>.topbar .top-actions #publish:hover{background:#6545e7!important}
+#admin-app .preview-heading{position:relative}
+#admin-app .preview-flash-toggle{align-items:center;overflow-x:auto;scrollbar-width:thin}
+#admin-app .preview-flash-toggle button{white-space:nowrap;transition:background .15s ease,color .15s ease,border-color .15s ease}
+#admin-app .preview-flash-toggle button[aria-pressed=true]{font-weight:850;box-shadow:inset 0 0 0 1px #d8ceff}
+#admin-app .we-sidebar{display:flex;flex-direction:column;gap:9px}
+#admin-app .we-panel-title{margin:7px 0 1px;font-weight:850}
+#admin-app .we-nav{display:flex;align-items:center;gap:10px;text-align:left;font-weight:700;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+#admin-app .we-nav i{width:17px;text-align:center;color:#7b6bc0}
+#admin-app .we-nav:hover{transform:translateX(2px)}
+#admin-app .we-shape-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#admin-app .we-shape-grid .we-nav{justify-content:center;text-align:center}
+#admin-app .we-inspector-head{display:grid;gap:7px;padding-bottom:14px;border-bottom:1px solid var(--studio-line)}
+#admin-app .we-inspector-head strong{font-size:15px}
+#admin-app .we-inspector-head p{margin:0;padding:8px 10px;border-radius:9px;background:#f7f8fc;font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+#admin-app .we-inspector-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:14px 0;border-bottom:1px solid var(--studio-line)}
+#admin-app .we-inspector-section>b{grid-column:1/-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#admin-app .we-inspector-section .we-action{width:100%;text-align:center}
+#admin-app .we-style-control{display:grid;gap:7px;min-width:0;color:#59667d;font-size:11px;font-weight:700}
+#admin-app .we-style-control input[type=color]{width:100%;height:38px;padding:3px;border:1px solid var(--studio-line);border-radius:9px;background:#fff}
+#admin-app .we-style-control input[type=range]{width:100%;accent-color:var(--studio-accent)}
+#admin-app .we-selection-note{padding:11px;font-size:11px;line-height:1.55}
+#admin-app>.logo-settings-panel,#admin-app>.design-studio,#admin-app>.music-admin,#admin-app>.social-admin,#admin-app>.downloads-admin,#admin-app>.analytics-admin{
+ min-width:0;max-height:none;overflow:visible;margin:0;padding:clamp(16px,2.5vw,30px);
+ border:0;border-radius:0;background:var(--studio-bg);color:var(--studio-ink)
+}
+#admin-app .logo-settings-card{width:min(760px,100%);margin:12px auto;padding:clamp(18px,3vw,30px);gap:20px}
+#admin-app .design-studio-head,#admin-app .music-admin-head,#admin-app .downloads-admin-head,#admin-app .social-admin-head,#admin-app .analytics-head{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px
+}
+#admin-app .design-studio-head h2,#admin-app .music-admin-head h2,#admin-app .downloads-admin-head h2,#admin-app .social-admin-head h2,#admin-app .analytics-head h2{margin:3px 0 7px;font-size:clamp(21px,2.5vw,29px);letter-spacing:-.035em;color:#1b2740}
+#admin-app .design-studio-head p,#admin-app .music-admin-head p,#admin-app .downloads-admin-head p,#admin-app .social-admin-head p,#admin-app .analytics-head p{color:var(--studio-muted);line-height:1.6}
+#admin-app .design-studio-grid,#admin-app .music-admin-grid{gap:16px}
+#admin-app .design-panel,#admin-app .downloads-admin-form,#admin-app .music-import,#admin-app .music-art-editor,#admin-app .social-animation-setting,#admin-app .social-admin-add,#admin-app .social-admin-preview-wrap,#admin-app .analytics-list{
+ border:1px solid var(--studio-line);border-radius:16px;background:#fff;box-shadow:0 7px 22px #18233b08
+}
+#admin-app .design-panel{padding:20px}
+#admin-app .design-panel h3,#admin-app .analytics-list h3{margin-top:0;color:#24314b}
+#admin-app .downloads-admin-form{padding:18px;gap:14px}
+#admin-app .downloads-admin-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 12px}
+#admin-app .download-admin-row,#admin-app .social-admin-row{border:1px solid var(--studio-line);border-radius:12px;background:#fff}
+#admin-app .music-import,#admin-app .music-art-editor,#admin-app .social-animation-setting,#admin-app .social-admin-add{padding:18px;margin:16px 0}
+#admin-app .analytics-stats{gap:13px}
+#admin-app .analytics-stat{padding:18px;min-height:112px}
+#admin-app .analytics-stat span{color:#6c7890;font-size:11px;font-weight:700}
+#admin-app .analytics-stat strong{display:block;margin-top:12px;color:#202c45;font-size:27px;letter-spacing:-.04em}
+#admin-app .analytics-lists{gap:14px}
+#admin-app .analytics-list{padding:18px;min-width:0}
+#admin-app .analytics-table-wrap{max-width:100%;overflow:auto}
+#admin-app table{border-collapse:collapse}
+#admin-app th{background:#f5f6fb;color:#59667d}
+#admin-app th,#admin-app td{padding:10px;border-bottom:1px solid #e9edf4;white-space:nowrap;font-size:12px}
+#admin-app button:focus-visible,#admin-app input:focus-visible,#admin-app select:focus-visible,#admin-app textarea:focus-visible{outline:3px solid #9a8af0!important;outline-offset:2px}
+@media(max-width:900px){
+ #admin-app>.topbar{padding:12px 14px!important}
+ #admin-app>.preview-area{gap:12px!important}
+ #admin-app .we-sidebar{padding:14px!important}
+ #admin-app .we-right .we-inspector-section{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin-app>.logo-settings-panel,#admin-app>.design-studio,#admin-app>.music-admin,#admin-app>.social-admin,#admin-app>.downloads-admin,#admin-app>.analytics-admin{padding:16px}
+}
+@media(max-width:520px){
+ #admin-app>.topbar .top-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #admin-app>.topbar .top-actions button{min-height:42px}
+ #admin-app .preview-flash-toggle{padding:6px!important}
+ #admin-app .we-inspector-section{grid-template-columns:1fr!important}
+ #admin-app .we-inspector-section>b{grid-column:1}
+ #admin-app .we-shape-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin-app .analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin-app .analytics-stat{min-height:96px;padding:13px}
+ #admin-app .analytics-stat strong{font-size:23px}
+ #admin-app .downloads-admin-form{grid-template-columns:minmax(0,1fr)}
+ #admin-app .design-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
