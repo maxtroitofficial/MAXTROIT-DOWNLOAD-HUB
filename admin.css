@@ -1353,3 +1353,19 @@ html,body{background:var(--studio-bg)!important;color:var(--studio-ink)!importan
  #admin-app #site-preview{height:58dvh!important;min-height:350px!important}
  #login-screen .login-form{padding:26px 20px!important}
 }
+
+
+/* Admin stability patch: remove the legacy in-preview floating toolbox and restore page scrolling. */
+#admin-app .mx-editor-ui{display:none!important;visibility:hidden!important;pointer-events:none!important}
+html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+#admin-app{height:auto!important;min-height:100dvh!important;overflow:visible!important}
+#admin-app>.preview-area{height:auto!important;min-height:620px!important;overflow:visible!important;grid-template-rows:auto minmax(450px,auto)!important}
+@media(max-width:900px){
+ html,body{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+ #admin-app{display:flex!important;flex-direction:column!important;height:auto!important;min-height:100dvh!important;overflow:visible!important}
+ #admin-app>.topbar{position:relative!important;top:auto!important}
+ #admin-app>.preview-area{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;height:auto!important;min-height:0!important;overflow:visible!important;padding-bottom:24px!important}
+ #admin-app #site-preview{height:65dvh!important;min-height:360px!important;max-height:720px!important;flex:0 0 auto!important}
+ #admin-app .we-sidebar{max-height:none!important;overflow:visible!important}
+ #admin-app .flash-editor-panel{height:auto!important;min-height:0!important;overflow:visible!important}
+}
