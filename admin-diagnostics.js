@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),runBtn=$("run-admin-diagnostics"),report
 let lastReport=null,lastShots=[];
 const checks=[],errors=[];
 function clean(value){return String(value??"").replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,"[email]").replace(/AIza[0-9A-Za-z_-]{20,}/g,"[redacted-key]").slice(0,500)}
-function add(name,state,detail){checks.push({name,state,detail:clean(detail)});}
+function add(name,state,detail){checks.push({name,state:state===true?"PASS":state===false?"FAIL":state,detail:clean(detail)});}
 function render(){results.innerHTML="";for(const c of checks){const item=document.createElement("div");item.className="admin-diagnostic-item";const b=document.createElement("b"),s=document.createElement("small");b.textContent=(c.state==="PASS"?"✓ ":c.state==="WARN"?"! ":"✕ ")+c.name;s.textContent=c.detail;item.append(b,s);results.append(item)}}
 async function script(url){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.onload=resolve;s.onerror=()=>reject(Error("Screenshot library load failed"));document.head.append(s)})}
 function download(blob,name){const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
