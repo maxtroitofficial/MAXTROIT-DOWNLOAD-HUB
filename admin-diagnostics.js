@@ -31,7 +31,7 @@ if(window.hubCloud?.db&&user&&uid&&user.uid===uid){
 const visible=app&&!app.hidden;add("Admin app visibility",!!visible,visible?"Admin workspace is visible.":"Admin workspace is hidden.");
 const brokenImages=[...(frameDoc?.images||[])].filter(img=>img.src&&!img.complete||img.complete&&img.naturalWidth===0);add("Preview images",brokenImages.length===0,brokenImages.length?brokenImages.length+" broken/incomplete image(s) found.":"No broken preview images detected.");
 const failedResources=performance.getEntriesByType("resource").filter(e=>e.name.startsWith(location.origin)&&e.duration===0);add("Resource timing",true,failedResources.length+" same-origin resource(s) have zero duration (browser timing signal only).");
-try{if(visible){const shot=await capture(app,"admin-panel");if(shot)lastShots.push(shot)}if(frameDoc?.body){const shot=await capture(frameDoc.body,"website-preview");if(shot)lastShots.push(shot)}add("Screenshots",lastShots.length>0,lastShots.length+" screenshot(s) captured.");}catch(e){add("Screenshots",false,clean(e.message||e));}
+try{if(visible){const shot=await capture(app,"admin-panel");if(shot)lastShots.push(shot)}if(frameDoc?.body){const shot=await capture(frameDoc.body,"website-preview");if(shot)lastShots.push(shot)}add("Screenshots",lastShots.length>0,lastShots.length+" screenshot(s) captured.");}catch(e){add("Screenshots",false,clean(e.message||e));}add("Runtime errors",errors.length===0,errors.length?errors.length+" browser error(s): "+errors.slice(0,5).join(" | "):"No browser errors detected since diagnostics loaded.");
 lastReport={title:"MY DOWNLOAD HUB Admin Health Check",startedAt:started,finishedAt:new Date().toISOString(),note:"Read-only diagnostic. No content or settings were changed.",checks};
 render();const failed=checks.filter(c=>c.state==="FAIL").length,warn=checks.filter(c=>c.state==="WARN").length;status.textContent="Check complete: "+(checks.length-failed-warn)+" passed, "+failed+" failed, "+warn+" warning(s). Review results and download files.";
 reportBtn.disabled=false;shotsBtn.disabled=lastShots.length===0;runBtn.disabled=false;
@@ -39,5 +39,5 @@ reportBtn.disabled=false;shotsBtn.disabled=lastShots.length===0;runBtn.disabled=
 runBtn.addEventListener("click",()=>run().catch(e=>{status.textContent="Diagnostic failed: "+clean(e.message||e);runBtn.disabled=false}));
 reportBtn.addEventListener("click",()=>{if(!lastReport)return;download(new Blob([JSON.stringify(lastReport,null,2)],{type:"application/json"}),"admin-health-report.json")});
 shotsBtn.addEventListener("click",()=>lastShots.forEach(s=>download(s.blob,s.name)));
-window.addEventListener("error",e=>{if(e.filename&&e.filename.startsWith(location.origin))errors.push(clean(e.message));});
+window.addEventListener("error",e=>{if(e.target&&e.target!==window){const src=e.target.src||e.target.href||e.target.tagName||"resource";errors.push("Resource failed: "+clean(String(src).split("/").pop()));}else errors.push(clean(e.message||"Script error"));},true);window.addEventListener("unhandledrejection",e=>errors.push("Unhandled promise: "+clean(e.reason?.message||e.reason||"unknown")));
 })();
