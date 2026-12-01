@@ -269,6 +269,29 @@ document.getElementById("flash-logo-apply")?.addEventListener("click",()=>{
  const save=document.getElementById("fs-save");
  if(save)save.click();
 });
+document.getElementById("flash-logo-remove")?.addEventListener("click",async()=>{
+ const button=document.getElementById("flash-logo-remove"),status=document.getElementById("fs-status");
+ if(!window.hubCloud?.ready||!hubCloud.auth||!hubCloud.db){status.textContent="Firebase service ready nahi hai. Refresh karke dobara try karein.";return}
+ if(!authOk(hubCloud.auth.currentUser)){status.textContent="Flash logo remove karne ke liye admin login zaroori hai.";return}
+ if(!window.confirm("Flash Screen se uploaded logo remove karein? Website ka main logo affect nahi hoga."))return;
+ button.disabled=true;
+ try{
+  const base=hubCloud.db.collection("siteConfig"),publicRef=base.doc("public"),logoRef=base.doc("flashLogo");
+  const snap=await publicRef.get(),old=snap.data()||{},settings={...(old.startupScreen||{})};
+  delete settings.logo;
+  await logoRef.delete();
+  await publicRef.set({startupScreen:settings},{merge:true});
+  const [logoCheck,settingsCheck]=await Promise.all([logoRef.get(),publicRef.get()]);
+  if(logoCheck.exists||Object.prototype.hasOwnProperty.call(settingsCheck.data()?.startupScreen||{},"logo"))throw Error("Remove verify nahi hua. Firestore data abhi bhi maujood hai.");
+  startupLogoFileDraft=null;
+  if(startupLogoPreviewUrl){URL.revokeObjectURL(startupLogoPreviewUrl);startupLogoPreviewUrl=""}
+  startupConfig={...startupConfig,logo:""};
+  const picker=document.getElementById("fs-logo");if(picker)picker.value="";
+  renderFlashPreview();
+  status.textContent="Flash Screen logo remove aur verify ho gaya. Website ka main logo safe hai.";
+ }catch(err){status.textContent="Flash logo remove failed: "+(err.code?err.code+" — ":"")+(err.message||err)}
+ finally{button.disabled=false}
+});
 document.getElementById("flash-logo-open-editor")?.addEventListener("click",()=>{
  document.getElementById("flash-editor-tab")?.click();
 });
