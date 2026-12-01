@@ -290,3 +290,60 @@ html,body{background:#080b14!important}
 @media(prefers-reduced-motion:reduce){
  #admin-app *,#admin-app *:before,#admin-app *:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* v5 — mobile workspace correction from recorded phone walkthrough */
+#admin-app .we-sidebar,
+#admin-app .we-sidebar p,
+#admin-app .we-sidebar label,
+#admin-app .we-sidebar small,
+#admin-app .we-sidebar .we-inspector-section b,
+#admin-app .we-sidebar .we-panel-title,
+#admin-app .we-sidebar .we-eyebrow{color:#e3ebfa!important}
+#admin-app .we-sidebar .we-help p,
+#admin-app .we-sidebar .we-selection-note{color:#c0cee4!important}
+#admin-app .we-nav,#admin-app .we-action{
+ color:#f1f5ff!important;background:#1b2a43!important;border-color:#465d80!important
+}
+#admin-app .we-nav.active{background:linear-gradient(120deg,#5144a7,#342d70)!important;border-color:#9d8cff!important;color:#fff!important}
+#admin-app .we-inspector-section{border-color:#3b4e6c!important}
+#admin-app .we-inspector-section input,
+#admin-app .we-inspector-section select{color:#f3f6ff!important}
+#admin-app .preview-heading #editor-status{color:#d4def0!important}
+#admin-app .preview-heading #preview-mode-title{color:#fff!important}
+#admin-app .top-actions button{color:#f3f6ff!important}
+@media(max-width:680px){
+ #admin-app>.preview-area{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto auto!important;
+  grid-template-areas:"heading" "canvas" "left" "right"!important;
+  align-items:start!important;
+  height:auto!important;min-height:0!important;
+  padding:10px!important;gap:10px!important
+ }
+ #admin-app>.preview-area>.preview-heading{grid-area:heading;min-width:0}
+ #admin-app>.preview-area>#site-preview{
+  grid-area:canvas;width:100%!important;height:58svh!important;
+  min-height:390px!important;max-height:680px!important
+ }
+ #admin-app>.preview-area>.we-left{
+  grid-area:left;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;max-height:none!important;overflow:visible!important
+ }
+ #admin-app>.preview-area>.we-right{
+  grid-area:right;display:grid!important;grid-template-columns:1fr!important;
+  max-height:none!important;overflow:visible!important
+ }
+ #admin-app .we-left .we-nav{min-width:0;justify-content:flex-start;white-space:normal}
+ #admin-app .we-left .we-panel-title,
+ #admin-app .we-left .we-divider,
+ #admin-app .we-left .we-help{grid-column:1/-1}
+ #admin-app .we-right .we-inspector-section{display:grid;grid-template-columns:1fr;gap:7px}
+ #admin-app .we-right .we-inspector-section>b{margin-bottom:2px}
+ #admin-app .we-right .we-style-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+ #admin-app .preview-flash-toggle{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important}
+ #admin-app .preview-flash-toggle button{min-width:0;white-space:normal;line-height:1.25}
+ #admin-app .top-actions button{min-height:44px;font-size:11px!important}
+}
