@@ -484,3 +484,112 @@ html,body{background:#080b14!important}
  #admin-app :is(.flash-editor-panel,.logo-settings-panel,.design-studio,.music-admin,
  .social-admin,.downloads-admin,.analytics-admin,.admin-diagnostics){overflow:visible!important}
 }
+
+
+/* v6 STRUCTURAL REDESIGN: module navigation becomes a real app sidebar */
+#admin-app>.topbar{
+ min-height:76px;height:auto;padding:12px 22px!important;
+ background:#0b1220!important;border-bottom:1px solid #27364e!important;
+}
+#admin-app .brand{align-items:center;gap:12px}
+#admin-app .brand strong{font-size:17px;letter-spacing:.04em}
+#admin-app .brand span{padding:6px 10px;border:1px solid #40516e;border-radius:7px;background:#17243a;color:#b9c9e2}
+#admin-app .top-actions{display:flex;flex-wrap:wrap;gap:8px}
+#admin-app .top-actions button{min-height:42px;padding:9px 13px;border-radius:10px}
+#admin-app .top-actions #save{background:#243a59;border-color:#4a6387}
+#admin-app .top-actions #publish{background:#7057e8;border-color:#8c78ff}
+#admin-app>.preview-area{
+ display:grid!important;
+ grid-template-columns:minmax(220px,250px) minmax(0,1fr) minmax(245px,285px)!important;
+ grid-template-rows:auto minmax(520px,calc(100dvh - 120px))!important;
+ grid-template-areas:"heading heading heading" "left canvas right"!important;
+ gap:14px!important;padding:18px!important;height:auto!important;
+ min-height:calc(100dvh - 76px)!important;overflow:visible!important;
+}
+#admin-app .preview-heading{
+ grid-area:heading;display:flex!important;align-items:center;justify-content:flex-start!important;
+ min-height:66px;padding:15px 19px!important;border:1px solid #354765!important;
+ border-radius:15px!important;background:linear-gradient(110deg,#192943,#111c30)!important;
+}
+#admin-app #preview-mode-title{font-size:18px;font-weight:800;letter-spacing:-.02em}
+#admin-app #editor-status{margin-left:auto;font-size:12px}
+#admin-app #expand-site-preview{min-height:40px;border-radius:10px}
+#admin-app .we-left{
+ grid-area:left;display:flex!important;flex-direction:column;gap:8px;
+ position:sticky;top:14px;align-self:start;max-height:calc(100dvh - 110px);
+ overflow:auto!important;padding:13px!important;border-radius:17px!important;
+}
+#admin-app .admin-module-nav{
+ order:-1;display:grid!important;grid-template-columns:1fr!important;gap:6px!important;
+ padding:0 0 14px;margin:0 0 8px;border:0;border-bottom:1px solid #3a4d6c;
+ overflow:visible!important;
+}
+#admin-app .admin-module-nav button{
+ display:flex;align-items:center;justify-content:flex-start;gap:11px;
+ width:100%;min-height:44px;padding:10px 12px!important;
+ border:1px solid transparent!important;border-radius:11px!important;
+ background:transparent!important;color:#cbd8ed!important;text-align:left;
+ font-size:12px;font-weight:700;
+}
+#admin-app .admin-module-nav button i{width:18px;text-align:center;color:#a99aff}
+#admin-app .admin-module-nav button:hover,
+#admin-app .admin-module-nav button[aria-pressed=true]{
+ background:linear-gradient(100deg,#352b68,#202a45)!important;
+ border-color:#6456a0!important;color:#fff!important;
+}
+#admin-app .we-left>.we-panel-title{padding:7px 8px 2px;color:#91a6c7!important;font-size:10px;letter-spacing:.14em}
+#admin-app .we-left .we-nav{width:100%;min-height:42px;text-align:left}
+#admin-app #site-preview{
+ grid-area:canvas;width:100%!important;height:calc(100dvh - 170px)!important;
+ min-height:520px!important;border:6px solid #1a2942!important;border-radius:17px!important;
+ background:#fff;box-shadow:0 18px 48px #0005!important;
+}
+#admin-app .we-right{
+ grid-area:right;position:sticky;top:14px;align-self:start;
+ max-height:calc(100dvh - 110px);overflow:auto!important;
+ padding:15px!important;border-radius:17px!important;
+}
+#admin-app .we-inspector-head{padding-bottom:14px;border-bottom:1px solid #354765}
+#admin-app .we-inspector-section{padding:13px 0;border-bottom:1px solid #2c3d58}
+#admin-app .we-inspector-section .we-action{width:100%;text-align:left;margin-top:6px;min-height:40px}
+#admin-app .we-selection-note{margin-top:12px;padding:12px;border-radius:11px}
+#admin-app .preview-area:has(#flash-editor-panel:not([hidden])){display:flex!important;flex-direction:column!important}
+#admin-app .preview-area:has(#flash-editor-panel:not([hidden])) .preview-heading{order:0}
+#admin-app .preview-area:has(#flash-editor-panel:not([hidden])) .flash-editor-panel{order:1}
+@media(max-width:1050px){
+ #admin-app>.preview-area{
+  grid-template-columns:minmax(190px,220px) minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(480px,auto) auto!important;
+  grid-template-areas:"heading heading" "left canvas" "right right"!important;
+ }
+ #admin-app .we-left,#admin-app .we-right{position:static;max-height:none}
+ #admin-app .we-right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #admin-app .we-inspector-head,#admin-app .we-selection-note{grid-column:1/-1}
+ #admin-app #site-preview{height:68svh!important;min-height:480px!important}
+}
+@media(max-width:680px){
+ #admin-app>.topbar{padding:12px!important;gap:12px}
+ #admin-app .top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #admin-app .top-actions button{font-size:12px!important;min-height:44px}
+ #admin-app>.preview-area{
+  display:flex!important;flex-direction:column!important;gap:11px!important;
+  padding:10px!important;min-height:0!important;
+ }
+ #admin-app .preview-heading{min-height:58px;flex-wrap:wrap;padding:12px!important}
+ #admin-app #editor-status{margin-left:0;flex:1 1 100%}
+ #admin-app .we-left{position:static;max-height:none;overflow:visible!important}
+ #admin-app .admin-module-nav{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;padding-bottom:13px;margin-bottom:5px
+ }
+ #admin-app .admin-module-nav button{
+  min-height:48px;padding:9px!important;font-size:11px!important;
+  white-space:normal;line-height:1.25
+ }
+ #admin-app .we-left .we-shape-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #admin-app #site-preview{height:64svh!important;min-height:420px!important;max-height:700px!important}
+ #admin-app .we-right{display:flex!important;flex-direction:column;gap:8px}
+ #admin-app .we-inspector-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #admin-app .we-inspector-section>b{grid-column:1/-1}
+ #admin-app .we-inspector-section .we-action{margin:0}
+}
