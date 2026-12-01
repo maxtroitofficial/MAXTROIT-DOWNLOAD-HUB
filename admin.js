@@ -295,14 +295,12 @@ $("#flash-logo-remove")?.addEventListener("click",async()=>{
  try{
   const base=hubCloud.db.collection("siteConfig"),publicRef=base.doc("public"),logoRef=base.doc("flashLogo");
   const [snap,oldLogoSnap]=await Promise.all([publicRef.get(),logoRef.get()]);
-  const old=snap.data()||{},settings={...(old.startupScreen||{})},oldLogo=oldLogoSnap.data()||{};
+  const old=snap.data()||{},oldLogo=oldLogoSnap.data()||{};
   const storagePath=String(oldLogo.storagePath||"");
   if(storagePath&&window.firebase?.storage){try{await firebase.storage().ref().child(storagePath).delete()}catch(storageError){if(storageError.code!=="storage/object-not-found")throw storageError}}
   else if(String(oldLogo.dataUrl||"").startsWith("https://")&&window.firebase?.storage){try{await firebase.storage().refFromURL(oldLogo.dataUrl).delete()}catch(storageError){if(storageError.code!=="storage/object-not-found")throw storageError}}
-  delete settings.logo;
-  settings.logoRemoved=true;
   await logoRef.delete();
-  await publicRef.set({startupScreen:settings},{merge:true});
+  await publicRef.update({"startupScreen.logo":firebase.firestore.FieldValue.delete(),"startupScreen.logoRemoved":true});
   const [logoCheck,settingsCheck]=await Promise.all([logoRef.get(),publicRef.get()]);
   if(logoCheck.exists||Object.prototype.hasOwnProperty.call(settingsCheck.data()?.startupScreen||{},"logo")&&settingsCheck.data()?.startupScreen?.logo)throw Error("Remove verify nahi hua. Firestore data abhi bhi maujood hai.");
   startupLogoFileDraft=null;
