@@ -1,4 +1,4 @@
-(()=>{const $=s=>document.querySelector(s),login=$("#login-screen"),app=$("#admin-app"),form=$("#login-form"),status=$("#login-status"),frame=$("#site-preview"),say=t=>$("#editor-status").textContent=t,uid=window.ADMIN_UID;document.addEventListener("click",event=>{const button=event.target.closest("#fs-save");if(!button)return;event.preventDefault();if(button.disabled)return;saveFlashSettings(button)});let doc=null,selected=null,editingText=false,edits={elements:{},orders:{}},history=[],future=[],drag=null;const authOk=u=>!!u&&!!uid&&u.uid===uid;let selectionEnabled=true;document.addEventListener("click",async event=>{
+(()=>{const $=s=>document.querySelector(s),login=$("#login-screen"),app=$("#admin-app"),form=$("#login-form"),status=$("#login-status"),frame=$("#site-preview"),say=t=>$("#editor-status").textContent=t,uid=window.ADMIN_UID;let doc=null,selected=null,editingText=false,edits={elements:{},orders:{}},history=[],future=[],drag=null;const authOk=u=>!!u&&!!uid&&u.uid===uid;let selectionEnabled=true;document.addEventListener("click",async event=>{
  const button=event.target.closest("#save,#publish");if(!button)return;
  event.preventDefault();event.stopImmediatePropagation();if(button.disabled)return;
  const publish=button.id==="publish";
@@ -231,10 +231,14 @@ async function saveFlashSettings(button){
    label.textContent="Step 2/4: Flash logo Firestore mein save ho raha hai…";
    if(!authOk(hubCloud.auth.currentUser))throw Error("Admin login required.");
    if(!/^image\/(png|jpeg|webp|gif)$/.test(startupLogoFileDraft.type))throw Error("Unsupported logo format.");
-   if(startupLogoFileDraft.size>700*1024)throw Error("Flash logo 700 KB se chhota rakhein. Firestore document size limit ke liye.");
-   logoDataUrl=await withTimeout(new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Logo file read nahi ho payi."));reader.readAsDataURL(startupLogoFileDraft)}),"Logo read");
-   if(!logoDataUrl.startsWith("data:"+startupLogoFileDraft.type+";base64,"))throw Error("Logo data format invalid.");
-   await withTimeout(logoRef.set({dataUrl:logoDataUrl,contentType:startupLogoFileDraft.type,updatedAt:Date.now()},{merge:true}),"Flash logo Firestore save");
+   if(!window.firebase?.storage)throw Error("Firebase Storage SDK load nahi hua. Admin Panel refresh karein.");
+   const ext=({"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"})[startupLogoFileDraft.type];
+   if(!ext)throw Error("PNG, JPG, WebP ya GIF image select karein.");
+   label.textContent="Step 2/4: Flash logo Firebase Storage par upload ho raha hai…";
+   const storageRef=firebase.storage().ref().child("builder-media/"+hubCloud.auth.currentUser.uid+"/flash-logo-"+Date.now()+"."+ext);
+   const uploaded=await withTimeout(storageRef.put(startupLogoFileDraft,{contentType:startupLogoFileDraft.type,cacheControl:"public,max-age=31536000"}),"Flash logo upload");
+   logoDataUrl=await withTimeout(uploaded.ref.getDownloadURL(),"Flash logo URL");
+   await withTimeout(logoRef.set({dataUrl:logoDataUrl,contentType:startupLogoFileDraft.type,storagePath:uploaded.ref.fullPath,updatedAt:Date.now()},{merge:true}),"Flash logo Firestore save");
    const logoCheck=await withTimeout(logoRef.get(),"Flash logo verification");
    if(logoCheck.data()?.dataUrl!==logoDataUrl)throw Error("Flash logo Firestore verification failed.");
    next.logo=logoDataUrl;
@@ -265,7 +269,7 @@ async function saveDraft(){if(!window.hubCloud?.ready||!hubCloud.auth)throw Erro
 
 
 /* Flash logo actions run inside the same scope as the save state. */
-$("#flash-logo-apply")?.addEventListener("click",()=>{const save=$("#fs-save");if(save)save.click();else $("#fs-status").textContent="Save control missing. Refresh Admin Panel."});
+$("#flash-logo-apply")?.addEventListener("click",event=>{event.preventDefault();if(event.currentTarget.disabled)return;saveFlashSettings(event.currentTarget)});
 $("#flash-logo-remove")?.addEventListener("click",async()=>{
  const button=document.getElementById("flash-logo-remove"),status=document.getElementById("fs-status");
  if(!window.hubCloud?.ready||!hubCloud.auth||!hubCloud.db){status.textContent="Firebase service ready nahi hai. Refresh karke dobara try karein.";return}
@@ -274,7 +278,11 @@ $("#flash-logo-remove")?.addEventListener("click",async()=>{
  button.disabled=true;
  try{
   const base=hubCloud.db.collection("siteConfig"),publicRef=base.doc("public"),logoRef=base.doc("flashLogo");
-  const snap=await publicRef.get(),old=snap.data()||{},settings={...(old.startupScreen||{})};
+  const [snap,oldLogoSnap]=await Promise.all([publicRef.get(),logoRef.get()]);
+  const old=snap.data()||{},settings={...(old.startupScreen||{})},oldLogo=oldLogoSnap.data()||{};
+  const storagePath=String(oldLogo.storagePath||"");
+  if(storagePath&&window.firebase?.storage){try{await firebase.storage().ref().child(storagePath).delete()}catch(storageError){if(storageError.code!=="storage/object-not-found")throw storageError}}
+  else if(String(oldLogo.dataUrl||"").startsWith("https://")&&window.firebase?.storage){try{await firebase.storage().refFromURL(oldLogo.dataUrl).delete()}catch(storageError){if(storageError.code!=="storage/object-not-found")throw storageError}}
   delete settings.logo;
   settings.logoRemoved=true;
   await logoRef.delete();
