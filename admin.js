@@ -231,14 +231,29 @@ async function saveFlashSettings(button){
    label.textContent="Step 2/4: Flash logo Firestore mein save ho raha hai…";
    if(!authOk(hubCloud.auth.currentUser))throw Error("Admin login required.");
    if(!/^image\/(png|jpeg|webp|gif)$/.test(startupLogoFileDraft.type))throw Error("Unsupported logo format.");
-   if(!window.firebase?.storage)throw Error("Firebase Storage SDK load nahi hua. Admin Panel refresh karein.");
-   const ext=({"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif"})[startupLogoFileDraft.type];
-   if(!ext)throw Error("PNG, JPG, WebP ya GIF image select karein.");
-   label.textContent="Step 2/4: Flash logo Firebase Storage par upload ho raha hai…";
-   const storageRef=firebase.storage().ref().child("builder-media/"+hubCloud.auth.currentUser.uid+"/flash-logo-"+Date.now()+"."+ext);
-   const uploaded=await withTimeout(storageRef.put(startupLogoFileDraft,{contentType:startupLogoFileDraft.type,cacheControl:"public,max-age=31536000"}),"Flash logo upload");
-   logoDataUrl=await withTimeout(uploaded.ref.getDownloadURL(),"Flash logo URL");
-   await withTimeout(logoRef.set({dataUrl:logoDataUrl,contentType:startupLogoFileDraft.type,storagePath:uploaded.ref.fullPath,updatedAt:Date.now()},{merge:true}),"Flash logo Firestore save");
+   label.textContent="Step 2/4: Image optimize karke save ho rahi hai…";
+   logoDataUrl=await withTimeout(new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("Image read nahi ho payi."));
+    reader.onload=async()=>{
+     try{
+      const source=String(reader.result||"");
+      if(!source.startsWith("data:"+startupLogoFileDraft.type+";base64,"))throw Error("Image format invalid.");
+      const bitmap=await createImageBitmap(startupLogoFileDraft);
+      const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const ctx=canvas.getContext("2d");if(!ctx)throw Error("Image processor unavailable.");
+      ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+      let quality=.9,encoded=canvas.toDataURL("image/webp",quality);
+      while(encoded.length>820000&&quality>.48){quality-=.08;encoded=canvas.toDataURL("image/webp",quality)}
+      if(encoded.length>820000)throw Error("Image bahut badi hai. Chhoti image select karein.");
+      logoDataUrl=encoded;
+     }catch(error){reject(error)}
+     finally{reader.onload=null}
+    };
+    reader.readAsDataURL(startupLogoFileDraft);
+   }),"Image optimize");
+   await withTimeout(logoRef.set({dataUrl:logoDataUrl,contentType:"image/webp",updatedAt:Date.now()},{merge:true}),"Flash logo save");
    const logoCheck=await withTimeout(logoRef.get(),"Flash logo verification");
    if(logoCheck.data()?.dataUrl!==logoDataUrl)throw Error("Flash logo Firestore verification failed.");
    next.logo=logoDataUrl;
