@@ -239,6 +239,7 @@ async function saveFlashSettings(button){
      try{
       const source=String(reader.result||"");
       if(!source.startsWith("data:"+startupLogoFileDraft.type+";base64,"))throw Error("Image format invalid.");
+      if(startupLogoFileDraft.type==="image/gif"&&source.length<=820000){logoDataUrl=source;return}
       const bitmap=await createImageBitmap(startupLogoFileDraft);
       const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
       const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
