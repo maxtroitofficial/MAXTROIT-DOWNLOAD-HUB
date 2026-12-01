@@ -105,3 +105,36 @@ html,body{background:var(--ui-bg)!important;color:var(--ui-text)!important}
  #admin-app .music-import,#admin-app .music-art-editor,#admin-app .social-animation-setting,#admin-app .social-admin-add,#admin-app .social-admin-preview-wrap,#admin-app .design-panel,#admin-app .logo-settings-card,#admin-app .analytics-list{padding:14px!important}
 }
 @media(prefers-reduced-motion:reduce){#admin-app *{transition:none!important;animation:none!important}}
+
+
+/* Layout correction: bind editor columns to the actual sidebar nodes. */
+#admin-app .we-left{grid-area:left;min-width:0}
+#admin-app .we-right{grid-area:right;min-width:0}
+#admin-app>.preview-area>.preview-heading{min-width:0}
+#admin-app>.preview-area>#site-preview{grid-area:canvas}
+#admin-app .music-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:18px;border:1px solid var(--ui-line);border-radius:16px;background:#15233a}
+#admin-app .downloads-media-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:18px;border:1px solid var(--ui-line);border-radius:16px;background:#15233a}
+#admin-app .analytics-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#admin-app .analytics-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#admin-app .analytics-trend{grid-column:1/-1}
+#admin-app .downloads-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#admin-app .downloads-admin-form>label{min-width:0}
+#admin-app .downloads-admin-form>label:nth-child(2),#admin-app .downloads-admin-form>label:nth-child(3){grid-column:1/-1}
+#admin-app .social-admin-add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+#admin-app .social-admin-add button{min-height:43px}
+#admin-app .music-import{display:grid;grid-template-columns:1fr;gap:10px}
+#admin-app .music-art-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,240px);gap:14px}
+#admin-app .music-art-editor>div:first-child{grid-column:1/-1}
+#admin-app .design-studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#admin-app .design-panel{min-width:0}
+@media(max-width:1050px){
+ #admin-app>.preview-area{grid-template-columns:180px minmax(0,1fr)!important}
+ #admin-app .analytics-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ #admin-app .music-admin-grid,#admin-app .downloads-media-fields,#admin-app .downloads-admin-form,#admin-app .design-studio-grid,#admin-app .analytics-lists{grid-template-columns:1fr}
+ #admin-app .downloads-admin-form>label:nth-child(2),#admin-app .downloads-admin-form>label:nth-child(3){grid-column:auto}
+ #admin-app .social-admin-add{grid-template-columns:1fr}
+ #admin-app .analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin-app .we-left{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
