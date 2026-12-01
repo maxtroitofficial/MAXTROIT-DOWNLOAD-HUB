@@ -169,3 +169,34 @@
   }
   #advanced-builder .mb-panel h3{position:static !important}
 }
+
+
+/* Mobile: keep the actual draft/publish actions reachable while editing. */
+@media (max-width: 767px) {
+  #advanced-builder {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+  #advanced-builder #mb-save,
+  #advanced-builder #mb-publish {
+    position: fixed !important;
+    z-index: 1000 !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    width: calc(50vw - 18px) !important;
+    min-height: 52px !important;
+    margin: 0 !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,.42) !important;
+    font-weight: 800 !important;
+  }
+  #advanced-builder #mb-save {
+    left: 10px !important;
+    right: auto !important;
+    background: #24334d !important;
+    border-color: #60708c !important;
+  }
+  #advanced-builder #mb-publish {
+    right: 10px !important;
+    left: auto !important;
+    background: #6d28d9 !important;
+    border-color: #a78bfa !important;
+  }
+}
