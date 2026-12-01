@@ -264,3 +264,11 @@ function editorError(e){return (e?.code?e.code+" — ":"")+(e?.message||String(e
 async function saveDraft(){if(!window.hubCloud?.ready||!hubCloud.auth)throw Error("Firebase service not ready. Refresh and sign in again.");if(!authOk(hubCloud.auth.currentUser))throw Error("Admin login required");const ref=hubCloud.db.collection("siteConfig").doc("public"),snap=await ref.get(),old=snap.data()||{},stamp=Date.now(),draft={...(old.editorStudioDraft||{}),visualEdits:edits,updatedAt:stamp};await ref.set({editorStudioDraft:draft},{merge:true});const check=await ref.get(),saved=check.data()||{};if(saved.editorStudioDraft?.updatedAt!==stamp||stableJson(saved.editorStudioDraft?.visualEdits)!==stableJson(edits))throw Error("Draft save verify failed. Firestore data did not match the saved draft.");return stamp}
 
 })();
+/* Logo Settings shortcut: use the existing verified Flash Screen save pipeline. */
+document.getElementById("flash-logo-apply")?.addEventListener("click",()=>{
+ const save=document.getElementById("fs-save");
+ if(save)save.click();
+});
+document.getElementById("flash-logo-open-editor")?.addEventListener("click",()=>{
+ document.getElementById("flash-editor-tab")?.click();
+});
