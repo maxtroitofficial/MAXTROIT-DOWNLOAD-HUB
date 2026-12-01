@@ -593,3 +593,51 @@ html,body{background:#080b14!important}
  #admin-app .we-inspector-section>b{grid-column:1/-1}
  #admin-app .we-inspector-section .we-action{margin:0}
 }
+
+
+/* v7 APP SHELL — persistent global navigation and mobile-first workspace */
+#admin-app>.topbar{
+ display:grid!important;
+ grid-template-columns:minmax(210px,auto) minmax(0,1fr)!important;
+ grid-template-areas:"brand actions" "modules modules"!important;
+ align-items:center!important;gap:12px 20px!important;
+ padding:14px 20px!important;
+}
+#admin-app>.topbar>.brand{grid-area:brand;min-width:0}
+#admin-app>.topbar>.admin-module-nav{
+ grid-area:modules;display:flex!important;flex-wrap:wrap!important;
+ align-items:center;gap:7px!important;width:100%;overflow:visible!important;
+ padding:12px 0 0!important;margin:0!important;
+ border:0!important;border-top:1px solid #293b57!important;
+}
+#admin-app>.topbar>.admin-module-nav button{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:8px;
+ flex:0 0 auto;width:auto!important;min-height:42px!important;
+ padding:10px 14px!important;border:1px solid #30435f!important;
+ border-radius:11px!important;background:#142139!important;
+ color:#dce7f8!important;font-size:12px!important;font-weight:700!important;
+ white-space:nowrap!important;
+}
+#admin-app>.topbar>.admin-module-nav button[aria-pressed=true]{
+ background:#5946b7!important;border-color:#9a88ff!important;color:#fff!important;
+ box-shadow:0 5px 18px #5946b744;
+}
+#admin-app>.topbar>.admin-module-nav button:hover{
+ background:#263958!important;border-color:#687fa5!important;color:#fff!important;
+}
+#admin-app>.topbar>.top-actions{grid-area:actions;justify-content:flex-end;min-width:0}
+#admin-app>.preview-area{margin-top:0}
+@media(max-width:850px){
+ #admin-app>.topbar{grid-template-columns:1fr!important;grid-template-areas:"brand" "modules" "actions"!important;gap:11px!important}
+ #admin-app>.topbar>.top-actions{justify-content:stretch;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #admin-app>.topbar>.admin-module-nav{
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+  padding:10px 2px 12px!important;scroll-snap-type:x proximity;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+ }
+ #admin-app>.topbar>.admin-module-nav button{scroll-snap-align:start;min-height:44px!important}
+}
+@media(max-width:420px){
+ #admin-app>.topbar>.admin-module-nav button{font-size:11px!important;padding:9px 11px!important}
+ #admin-app>.topbar>.brand strong{font-size:14px!important}
+}
