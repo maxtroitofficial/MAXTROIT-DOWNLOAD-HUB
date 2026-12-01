@@ -98,3 +98,35 @@ html,body{background:var(--dh-bg)!important;color:var(--dh-text)!important;font-
  #admin-app .flash-editor-live{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){#admin-app *,#login-screen *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Website Builder: visible publish controls and scrollable mobile tool panels */
+#advanced-builder .mb-head{position:sticky;top:68px;z-index:30;backdrop-filter:blur(16px);box-shadow:0 8px 26px #0004}
+#advanced-builder .mb-actions{align-items:center;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:4px 0}
+#advanced-builder .mb-actions #mb-publish{background:linear-gradient(110deg,#7c5cff,#397df5)!important;border:1px solid #a18cff!important;color:#fff!important;font-weight:800;white-space:nowrap;box-shadow:0 6px 20px #6548e955}
+#advanced-builder .mb-actions #mb-save{white-space:nowrap}
+#advanced-builder .mb-status{flex:1 0 100%;padding:3px 0}
+#advanced-builder .mb-workspace>.mb-panel:first-child,
+#advanced-builder .mb-workspace>.mb-inspector{scrollbar-width:thin;overscroll-behavior:contain}
+#advanced-builder .mb-panel h3{scroll-margin-top:72px}
+.flash-logo-settings{margin-top:22px;padding:18px;border:1px solid var(--dh-border);border-radius:15px;background:linear-gradient(145deg,#1b2440,#121829)}
+.flash-logo-settings h3{margin:0 0 6px!important;font-size:16px}
+.flash-logo-settings p,.flash-logo-hint{color:var(--dh-muted);font-size:12px;line-height:1.5}
+.flash-logo-settings .logo-upload-control{display:block;margin:12px 0;padding:12px;border:1px dashed #8270d8;border-radius:12px;background:#0e1628}
+.flash-logo-actions{display:flex;gap:9px;flex-wrap:wrap}
+.flash-logo-actions button{min-height:42px;padding:9px 13px;border:1px solid var(--dh-border);border-radius:10px;background:var(--dh-surface-2);color:var(--dh-text)}
+.flash-logo-actions #flash-logo-apply{background:linear-gradient(110deg,#7c5cff,#5b8cff);border:0;color:#fff;font-weight:750}
+@media(max-width:767px){
+ #advanced-builder .mb-head{top:0;margin:-8px -8px 10px;border-radius:0 0 14px 14px;padding:10px;background:rgba(11,15,26,.97)}
+ #advanced-builder .mb-actions{display:flex;flex-wrap:nowrap;gap:7px;padding:8px 0 4px}
+ #advanced-builder .mb-actions>*{flex:0 0 auto}
+ #advanced-builder .mb-actions .mb-status{flex:0 0 100%;white-space:normal}
+ #advanced-builder .mb-workspace>.mb-panel:first-child{max-height:42dvh;overflow-y:auto!important;border:1px solid #8067f288;scrollbar-gutter:stable}
+ #advanced-builder .mb-workspace>.mb-inspector{max-height:48dvh;overflow-y:auto!important;border:1px solid #8067f288;scrollbar-gutter:stable}
+ #advanced-builder .mb-canvas-wrap{order:2;min-height:52dvh}
+ .flash-logo-settings{padding:13px}
+}
+@media(min-width:768px){
+ #advanced-builder .mb-workspace>.mb-panel:first-child,
+ #advanced-builder .mb-workspace>.mb-inspector{position:sticky;top:158px;max-height:calc(100dvh - 176px);overflow-y:auto!important}
+}
