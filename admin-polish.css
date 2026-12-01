@@ -130,3 +130,31 @@ html,body{background:var(--dh-bg)!important;color:var(--dh-text)!important;font-
  #advanced-builder .mb-workspace>.mb-panel:first-child,
  #advanced-builder .mb-workspace>.mb-inspector{position:sticky;top:158px;max-height:calc(100dvh - 176px);overflow-y:auto!important}
 }
+
+
+/* Expanded Website Editor preview — full viewport, mobile-safe, no horizontal overflow. */
+#admin-app>.preview-area.preview-expanded{
+ position:fixed!important;inset:0!important;z-index:1000!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:auto minmax(0,1fr)!important;gap:0!important;
+ width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+ margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+ overflow:hidden!important;background:#0B0F1A!important;border:0!important;border-radius:0!important;
+}
+#admin-app>.preview-area.preview-expanded>.preview-heading{
+ position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;
+ gap:10px!important;min-height:54px!important;margin:0!important;padding:8px 12px!important;
+ border:0!important;border-bottom:1px solid var(--dh-border)!important;border-radius:0!important;
+}
+#admin-app>.preview-area.preview-expanded>.preview-heading #expand-site-preview{margin-left:auto!important;min-height:40px!important;white-space:nowrap}
+#admin-app>.preview-area.preview-expanded>.we-sidebar{display:none!important}
+#admin-app>.preview-area.preview-expanded>#site-preview{
+ display:block!important;grid-column:1!important;grid-row:2!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+ margin:0!important;border:0!important;border-radius:0!important;background:#fff!important;
+}
+@media(max-width:767px){
+ #admin-app>.preview-area.preview-expanded{width:100vw!important;height:100dvh!important}
+ #admin-app>.preview-area.preview-expanded>.preview-heading{padding-left:12px!important;padding-right:12px!important}
+ #admin-app>.preview-area.preview-expanded>.preview-heading #editor-status{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:11px!important}
+}
