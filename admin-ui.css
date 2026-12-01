@@ -347,3 +347,73 @@ html,body{background:#080b14!important}
  #admin-app .preview-flash-toggle button{min-width:0;white-space:normal;line-height:1.25}
  #admin-app .top-actions button{min-height:44px;font-size:11px!important}
 }
+
+
+/* v5 — contrast and mobile usability corrections based on phone recording */
+#admin-app{color:#f4f7ff!important}
+#admin-app :is(h1,h2,h3,h4,h5,strong,b,legend){color:#f5f7ff!important}
+#admin-app :is(p,small,.muted,.hint,.description,.music-note,.design-kicker,
+ .music-admin-head p,.social-admin-head p,.downloads-admin-head p,
+ .analytics-head p,.design-studio-head p,.flash-section-heading p,
+ .music-import p,.music-art-editor p,.social-animation-setting p,
+ .social-admin-preview-wrap p,.logo-settings-card p,.design-panel p){
+ color:#c3cee2!important;opacity:1!important
+}
+#admin-app :is(label,.we-panel-title,.we-eyebrow,.we-inspector-section>b,
+ .we-inspector-head p,.we-selection-note,.we-help){
+ color:#e0e8f6!important;opacity:1!important
+}
+#admin-app :is(input,select,textarea,button){opacity:1!important}
+#admin-app input::placeholder,#admin-app textarea::placeholder{color:#91a0ba!important;opacity:1!important}
+#admin-app :is(.music-admin-grid,.music-import,.music-art-editor,
+ .downloads-admin-form,.downloads-media-fields,.social-admin-add,
+ .social-animation-setting,.social-admin-preview-wrap,.design-panel,
+ .logo-settings-card,.analytics-list,.analytics-stat,.flash-editor-controls,
+ .flash-editor-live,.admin-diagnostics,.admin-diagnostic-item){
+ color:#f1f5ff!important
+}
+#admin-app :is(.music-admin-grid,.downloads-admin-form,.downloads-media-fields,
+ .social-admin-add,.design-panel,.logo-settings-card,.analytics-list){
+ background:#172640!important;border-color:#405575!important
+}
+#admin-app :is(.music-admin-head,.social-admin-head,.downloads-admin-head,
+ .analytics-head,.design-studio-head,.flash-section-heading){
+ color:#f5f7ff!important
+}
+#admin-app :is(.music-track-list,.social-admin-list,#analytics-top-pages,
+ #analytics-top-referrers,#design-saved-template-list){
+ color:#eaf0fc!important
+}
+#admin-app .we-right{color:#eef3ff!important}
+#admin-app .we-inspector-section{border-color:#3a4c69!important}
+#admin-app .we-inspector-section button{color:#f1f5ff!important}
+#admin-app .preview-heading{color:#f5f7ff!important}
+#admin-app #editor-status{color:#d0dbed!important}
+#admin-app :is(.top-actions button,.preview-flash-toggle button){
+ color:#f5f7ff!important
+}
+@media(max-width:680px){
+ #admin-app>.topbar{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ #admin-app .brand{justify-content:flex-start!important}
+ #admin-app .top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important}
+ #admin-app .top-actions button{font-size:12px!important;min-height:44px!important;padding:9px 8px!important}
+ #admin-app>.preview-area{display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important}
+ #admin-app .preview-heading{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:9px!important}
+ #admin-app #editor-status{flex:1 1 100%!important;min-width:0!important}
+ #admin-app .preview-flash-toggle{width:100%!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important}
+ #admin-app .preview-flash-toggle button{white-space:normal!important;min-width:0!important;min-height:44px!important}
+ #admin-app .we-left{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #admin-app #site-preview{height:65svh!important;min-height:430px!important;max-height:680px!important}
+ #admin-app .we-right{display:grid!important;grid-template-columns:1fr!important;max-height:none!important;overflow:visible!important}
+ #admin-app>.flash-editor-panel,#admin-app>.logo-settings-panel,#admin-app>.design-studio,
+ #admin-app>.music-admin,#admin-app>.social-admin,#admin-app>.downloads-admin,
+ #admin-app>.analytics-admin,#admin-app>.admin-diagnostics{
+  width:auto!important;max-width:none!important;min-height:0!important;
+  margin:10px!important;padding:16px!important;overflow:visible!important
+ }
+ #admin-app :is(.music-admin-grid,.downloads-admin-form,.downloads-media-fields,
+ .social-admin-add,.design-studio-grid,.analytics-lists){display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+ #admin-app .analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #admin-app :is(input,select,textarea){font-size:16px!important}
+ #admin-app :is(button,a){touch-action:manipulation}
+}
