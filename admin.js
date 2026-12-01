@@ -239,7 +239,7 @@ async function saveFlashSettings(button){
      try{
       const source=String(reader.result||"");
       if(!source.startsWith("data:"+startupLogoFileDraft.type+";base64,"))throw Error("Image format invalid.");
-      if(startupLogoFileDraft.type==="image/gif"&&source.length<=820000){logoDataUrl=source;return}
+      if(startupLogoFileDraft.type==="image/gif"&&source.length<=820000){resolve(source);return}
       const bitmap=await createImageBitmap(startupLogoFileDraft);
       const scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height));
       const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
@@ -254,7 +254,7 @@ async function saveFlashSettings(button){
     };
     reader.readAsDataURL(startupLogoFileDraft);
    }),"Image optimize");
-   await withTimeout(logoRef.set({dataUrl:logoDataUrl,contentType:"image/webp",updatedAt:Date.now()},{merge:true}),"Flash logo save");
+   await withTimeout(logoRef.set({dataUrl:logoDataUrl,contentType:(logoDataUrl.match(/^data:([^;]+)/)||[])[1]||"image/webp",updatedAt:Date.now()},{merge:true}),"Flash logo save");
    const logoCheck=await withTimeout(logoRef.get(),"Flash logo verification");
    if(logoCheck.data()?.dataUrl!==logoDataUrl)throw Error("Flash logo Firestore verification failed.");
    next.logo=logoDataUrl;
@@ -304,7 +304,7 @@ $("#flash-logo-remove")?.addEventListener("click",async()=>{
   await logoRef.delete();
   await publicRef.set({startupScreen:settings},{merge:true});
   const [logoCheck,settingsCheck]=await Promise.all([logoRef.get(),publicRef.get()]);
-  if(logoCheck.exists||Object.prototype.hasOwnProperty.call(settingsCheck.data()?.startupScreen||{},"logo"))throw Error("Remove verify nahi hua. Firestore data abhi bhi maujood hai.");
+  if(logoCheck.exists||Object.prototype.hasOwnProperty.call(settingsCheck.data()?.startupScreen||{},"logo")&&settingsCheck.data()?.startupScreen?.logo)throw Error("Remove verify nahi hua. Firestore data abhi bhi maujood hai.");
   startupLogoFileDraft=null;
   if(startupLogoPreviewUrl){URL.revokeObjectURL(startupLogoPreviewUrl);startupLogoPreviewUrl=""}
   startupConfig={...startupConfig,logo:""};
