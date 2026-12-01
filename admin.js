@@ -248,7 +248,7 @@ async function saveFlashSettings(button){
       let quality=.9,encoded=canvas.toDataURL("image/webp",quality);
       while(encoded.length>820000&&quality>.48){quality-=.08;encoded=canvas.toDataURL("image/webp",quality)}
       if(encoded.length>820000)throw Error("Image bahut badi hai. Chhoti image select karein.");
-      logoDataUrl=encoded;
+      resolve(encoded);
      }catch(error){reject(error)}
      finally{reader.onload=null}
     };
