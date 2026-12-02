@@ -11,6 +11,7 @@
   if(publish){
    const ref=hubCloud.db.collection("siteConfig").doc("visualEditor");
    await editorFirestoreWait(()=>ref.set({publishedVisualEdits:JSON.parse(stableJson(edits)),publishedUpdatedAt:stamp},{merge:true}),"Public publish write");
+   await editorFirestoreWait(()=>hubCloud.db.collection("siteConfig").doc("public").set({visualEditsUpdated:stamp},{merge:true}),"Public publish compatibility marker");
    const check=await editorFirestoreWait(()=>ref.get(),"Public publish verification"),saved=check.data()||{};
    if(saved.publishedUpdatedAt!==stamp||stableJson(saved.publishedVisualEdits)!==stableJson(edits))throw Error("Public publish verification failed. Saved data match nahi hua.");
    say("PUBLISH SUCCESS: Changes public User Panel ke Firestore settings mein publish aur verify ho gaye. User Panel ko refresh karke check karein.");
