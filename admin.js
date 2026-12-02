@@ -40,7 +40,7 @@ function keyFor(el){
  const segment=n=>{
   const tag=n.tagName.toLowerCase(),classes=[...n.classList].filter(c=>!c.startsWith("mx-")).sort();
   if(classes.length){for(let count=classes.length;count>0;count--){const candidate=tag+classes.slice(0,count).map(c=>"."+CSS.escape(c)).join("");try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
-  for(const attr of ["data-section-id","data-download-id","data-id","name","aria-label"]){const value=n.getAttribute(attr);if(value){const candidate=tag+"["+attr+"="+JSON.stringify(value)+"]";try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
+  for(const attr of ["data-node-id","data-section-id","data-download-id","data-id","name","aria-label"]){const value=n.getAttribute(attr);if(value){const candidate=tag+"["+attr+"="+JSON.stringify(value)+"]";try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
   const siblings=n.parentElement?[...n.parentElement.children].filter(x=>x.tagName===n.tagName):[];
   return tag+(siblings.length>1?":nth-of-type("+(siblings.indexOf(n)+1)+")":"");
  };
