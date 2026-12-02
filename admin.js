@@ -10,8 +10,8 @@
   const stamp=await saveDraft();
   if(publish){
    const ref=hubCloud.db.collection("siteConfig").doc("public");
-   await ref.set({visualEdits:edits,visualEditsUpdated:stamp},{merge:true});
-   const check=await ref.get(),saved=check.data()||{};
+   await editorFirestoreWait(()=>ref.set({visualEdits:JSON.parse(stableJson(edits)),visualEditsUpdated:stamp},{merge:true}),"Public publish write");
+   const check=await editorFirestoreWait(()=>ref.get(),"Public publish verification"),saved=check.data()||{};
    if(saved.visualEditsUpdated!==stamp||stableJson(saved.visualEdits)!==stableJson(edits))throw Error("Public publish verification failed. Saved data match nahi hua.");
    say("PUBLISH SUCCESS: Changes public User Panel ke Firestore settings mein publish aur verify ho gaye. User Panel ko refresh karke check karein.");
   }else{
@@ -309,7 +309,8 @@ async function saveFlashSettings(button){
 }
 function stableJson(value){if(Array.isArray(value))return "["+value.map(stableJson).join(",")+"]";if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(k=>JSON.stringify(k)+":"+stableJson(value[k])).join(",")+"}";return JSON.stringify(value)}
 function editorError(e){return (e?.code?e.code+" — ":"")+(e?.message||String(e)||"Unknown error")}
-async function saveDraft(){if(!window.hubCloud?.ready||!hubCloud.auth)throw Error("Firebase service not ready. Refresh and sign in again.");if(!authOk(hubCloud.auth.currentUser))throw Error("Admin login required");const ref=hubCloud.db.collection("siteConfig").doc("public"),snap=await ref.get(),old=snap.data()||{},stamp=Date.now(),draft={...(old.editorStudioDraft||{}),visualEdits:edits,updatedAt:stamp};await ref.set({editorStudioDraft:draft},{merge:true});const check=await ref.get(),saved=check.data()||{};if(saved.editorStudioDraft?.updatedAt!==stamp||stableJson(saved.editorStudioDraft?.visualEdits)!==stableJson(edits))throw Error("Draft save verify failed. Firestore data did not match the saved draft.");return stamp}
+async function editorFirestoreWait(task,label,ms=15000){let timer;try{return await Promise.race([Promise.resolve().then(task),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout: Firebase se 15 seconds mein response nahi mila. Internet check karke dobara try karein.")),ms)})])}finally{clearTimeout(timer)}}
+async function saveDraft(){if(!window.hubCloud?.ready||!hubCloud.auth||!hubCloud.db)throw Error("Firebase service not ready. Refresh and sign in again.");if(!authOk(hubCloud.auth.currentUser))throw Error("Admin login required");const ref=hubCloud.db.collection("siteConfig").doc("public"),snap=await editorFirestoreWait(()=>ref.get(),"Draft read"),old=snap.data()||{},stamp=Date.now(),draft={...(old.editorStudioDraft||{}),visualEdits:JSON.parse(stableJson(edits)),updatedAt:stamp};await editorFirestoreWait(()=>ref.set({editorStudioDraft:draft},{merge:true}),"Draft write");const check=await editorFirestoreWait(()=>ref.get(),"Draft verification"),saved=check.data()||{};if(saved.editorStudioDraft?.updatedAt!==stamp||stableJson(saved.editorStudioDraft?.visualEdits)!==stableJson(edits))throw Error("Draft save verify failed. Firestore data did not match the saved draft.");return stamp}
 
 
 /* Flash logo actions run inside the same scope as the save state. */
