@@ -34,7 +34,25 @@ function renderAuth(u){if(!u){login.hidden=false;app.hidden=true;return}if(!auth
 try{if(window.hubCloud?.ready&&hubCloud.auth){hubCloud.auth.onAuthStateChanged(renderAuth,error=>showLoginStatus("Authentication error: "+(error?.message||"Please try again.")))}else{const b=form.querySelector("button");b.disabled=false;showLoginStatus("Login service unavailable. Please refresh and try again.")}}catch(initError){showLoginStatus("Login setup error: "+(initError?.message||"Please refresh the page."))}
 form.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(form),b=form.querySelector("button");if(!window.hubCloud?.ready||!hubCloud.auth){showLoginStatus("Login service unavailable. Please refresh the page.");return}b.disabled=true;showLoginStatus("Signing in…");try{const result=await hubCloud.auth.signInWithEmailAndPassword(String(d.get("email")||"").trim(),String(d.get("password")||""));if(!authOk(result.user)){showLoginStatus("This account is not authorised.");await hubCloud.auth.signOut()}}catch(err){const messages={"auth/invalid-credential":"Email or password is incorrect.","auth/user-not-found":"Email or password is incorrect.","auth/wrong-password":"Email or password is incorrect.","auth/too-many-requests":"Too many attempts. Wait a while and try again.","auth/network-request-failed":"Network error. Check your internet connection.","auth/operation-not-allowed":"Email/password sign-in is disabled in Firebase Authentication."};showLoginStatus(messages[err?.code]||("Login failed: "+(err?.message||err?.code||"Unknown error")))}finally{b.disabled=false}});
 $("#logout").onclick=()=>hubCloud.auth.signOut().catch(()=>{});
-function keyFor(el){if(el.id)return "#"+CSS.escape(el.id);const a=[];let n=el;while(n&&n.nodeType===1&&n!==doc.body&&a.length<8){let t=n.tagName.toLowerCase();if(n.parentElement){const same=[...n.parentElement.children].filter(x=>x.tagName===n.tagName);if(same.length>1)t+=":nth-of-type("+(same.indexOf(n)+1)+")"}a.unshift(t);n=n.parentElement;if(n?.id){a.unshift("#"+CSS.escape(n.id));break}}return a.join(" > ")}
+function keyFor(el){
+ if(el.id)return "#"+CSS.escape(el.id);
+ const parts=[];let node=el;
+ const segment=n=>{
+  const tag=n.tagName.toLowerCase(),classes=[...n.classList].filter(c=>!c.startsWith("mx-")).sort();
+  if(classes.length){for(let count=classes.length;count>0;count--){const candidate=tag+classes.slice(0,count).map(c=>"."+CSS.escape(c)).join("");try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
+  for(const attr of ["data-section-id","data-download-id","data-id","name","aria-label"]){const value=n.getAttribute(attr);if(value){const candidate=tag+"["+attr+"="+JSON.stringify(value)+"]";try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
+  const siblings=n.parentElement?[...n.parentElement.children].filter(x=>x.tagName===n.tagName):[];
+  return tag+(siblings.length>1?":nth-of-type("+(siblings.indexOf(n)+1)+")":"");
+ };
+ while(node&&node.nodeType===1&&node!==doc.body&&parts.length<12){
+  if(node.id){parts.unshift("#"+CSS.escape(node.id));break}
+  parts.unshift(segment(node));
+  const candidate=parts.join(" > ");
+  try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}
+  node=node.parentElement;
+ }
+ return parts.join(" > ");
+}
 function valid(el){return el&&el.nodeType===1&&!el.closest(".mx-editor-ui")&&!["HTML","BODY","SCRIPT","STYLE","META","LINK","IFRAME","OPTION"].includes(el.tagName)&&!el.closest(".site-startup")&&!el.closest("#image-lightbox")}
 function snapshot(){history.push(JSON.stringify(edits));if(history.length>40)history.shift();future=[];buttons()}
 function buttons(){$("#undo").disabled=!history.length;$("#redo").disabled=!future.length}
