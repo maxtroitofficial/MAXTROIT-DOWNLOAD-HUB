@@ -1,21 +1,31 @@
-(()=>{const $=s=>document.querySelector(s),login=$("#login-screen"),app=$("#admin-app"),form=$("#login-form"),status=$("#login-status"),frame=$("#site-preview"),say=t=>$("#editor-status").textContent=t,uid=window.ADMIN_UID;let doc=null,selected=null,editingText=false,edits={elements:{},orders:{}},history=[],future=[],drag=null;const authOk=u=>!!u&&!!uid&&u.uid===uid;let selectionEnabled=true;document.addEventListener("click",async event=>{
- const button=event.target.closest("#save,#publish");if(!button)return;
- event.preventDefault();event.stopImmediatePropagation();if(button.disabled)return;
- const publish=button.id==="publish";
- if(publish&&!authOk(window.hubCloud?.auth?.currentUser)){say("PUBLISH FAILED: Admin login required");return}
- if(publish&&!confirm("Current editor changes ko public website par publish karein?"))return;
- button.disabled=true;say(publish?"Changes save aur publish ho rahe hain…":"Draft save ho raha hai…");
+(()=>{const $=s=>document.querySelector(s),login=$("#login-screen"),app=$("#admin-app"),form=$("#login-form"),status=$("#login-status"),frame=$("#site-preview"),say=t=>$("#editor-status").textContent=t,uid=window.ADMIN_UID;let doc=null,selected=null,editingText=false,edits={elements:{},orders:{}},history=[],future=[],drag=null;const authOk=u=>!!u&&!!uid&&u.uid===uid;let selectionEnabled=true;async function runVisualEditorAction(publish,button){
+ if(button?.disabled)return;
+ if(!window.hubCloud?.ready||!window.hubCloud?.db||!window.hubCloud?.auth){say("SAVE/PUBLISH FAILED: Firebase service ready nahi hai. Page refresh karke admin login karein.");return}
+ if(!authOk(window.hubCloud.auth.currentUser)){say("SAVE/PUBLISH FAILED: Admin login required.");return}
+ if(publish&&!confirm("Current editor changes ko public User Panel par publish karein?"))return;
+ const buttons=[...document.querySelectorAll("#save,#publish,.we-save-action,.we-publish-action")];
+ buttons.forEach(b=>{b.disabled=true;b.setAttribute("aria-busy","true")});
+ say(publish?"Publish ho raha hai — please wait…":"Draft Firestore mein save ho raha hai…");
  try{
   const stamp=await saveDraft();
   if(publish){
-   const ref=window.hubCloud.db.collection("siteConfig").doc("public");
+   const ref=hubCloud.db.collection("siteConfig").doc("public");
    await ref.set({visualEdits:edits,visualEditsUpdated:stamp},{merge:true});
    const check=await ref.get(),saved=check.data()||{};
-   if(saved.visualEditsUpdated!==stamp||stableJson(saved.visualEdits)!==stableJson(edits))throw Error("Publish verification failed. Public Firestore data did not match.");
-   say("PUBLISH SUCCESS: Changes Firestore par publish aur verify ho gaye. Public website refresh karein.");
-  }else say("Draft saved and verified. Public website unchanged. Publish Website dabakar live karein.");
+   if(saved.visualEditsUpdated!==stamp||stableJson(saved.visualEdits)!==stableJson(edits))throw Error("Public publish verification failed. Saved data match nahi hua.");
+   say("PUBLISH SUCCESS: Changes public User Panel ke Firestore settings mein publish aur verify ho gaye. User Panel ko refresh karke check karein.");
+  }else{
+   say("SAVE SUCCESS: Draft Firestore mein save aur verify ho gaya. Public User Panel abhi change nahi hua — Publish to User Panel dabayein.");
+  }
  }catch(e){say((publish?"PUBLISH FAILED: ":"SAVE FAILED: ")+editorError(e))}
- finally{button.disabled=false}
+ finally{buttons.forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}
+}
+document.addEventListener("click",event=>{
+ const button=event.target.closest("#save,#publish,[data-editor-action]");
+ if(!button)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ const publish=button.id==="publish"||button.dataset.editorAction==="publish";
+ runVisualEditorAction(publish,button);
 },true);
 
 async function loadDraft(){try{const snap=await hubCloud.db.collection("siteConfig").doc("public").get();const data=snap.data()||{},draft=data.editorStudioDraft?.visualEdits||data.visualEdits;if(draft&&typeof draft==="object"){edits={elements:draft.elements||{},orders:draft.orders||{}};buttons();if(doc)applyEdits();say("Saved draft load ho gaya. Publish karne par public website update hogi.");}else{edits={elements:{},orders:{}};buttons();}}catch(e){say("Draft load nahi hua: "+(e.message||e));}}
