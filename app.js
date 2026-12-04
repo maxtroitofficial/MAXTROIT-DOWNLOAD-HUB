@@ -75,31 +75,30 @@ function applyVisualEdits(edits){
  if(!edits||typeof edits!=="object")return;
  window.__MAXTROIT_VISUAL_EDITS=edits;
  const allowed=["color","backgroundColor","fontSize","fontWeight","fontFamily","fontStyle","textDecoration","padding","borderRadius","textAlign","width","maxWidth","margin","opacity","letterSpacing","lineHeight","boxShadow","display","animation","filter","textTransform","transform","position","zIndex","border","borderWidth","borderStyle","borderColor","minHeight","minWidth","height","backgroundImage","backgroundSize","backgroundPosition","cursor","clipPath","aspectRatio","objectFit","overflow","translate"];
+ const resolve=(selector)=>{
+  let el=null;try{el=document.querySelector(selector)}catch(e){}
+  if(el)return el;
+  const raw=String(selector||"");
+  const id=raw.match(/#([A-Za-z][\\w-]*)/);
+  if(id){el=document.getElementById(id[1]);if(el)return el}
+  for(const attr of ["data-node-id","data-section-id","data-download-id","data-id","name","aria-label"]){
+   const match=raw.match(new RegExp("\\["+attr+"=(?:\\\"([^\\\"]+)\\\"|'([^']+)'|([^\\]]+))\\]"));
+   const value=match&&(match[1]||match[2]||match[3]);
+   if(value){el=[...document.querySelectorAll("["+attr+"]")].find(node=>node.getAttribute(attr)===value)||null;if(el)return el}
+  }
+  if(/hero-art-logo/.test(raw))return document.getElementById("hero-art-logo");
+  if(/hero-logo-icon/.test(raw))return document.getElementById("hero-logo-icon");
+  return null;
+ };
  const apply=()=>{
   for(const [selector,patch] of Object.entries(edits.elements||{})){
-   let el;try{el=document.querySelector(selector)}catch(e){}
-   // Selectors are captured inside the editor iframe. If the public DOM structure
-   // differs, resolve the persistent Builder node ID before silently skipping.
-   if(!el){
-    const nodeIdMatch=String(selector).match(/\[data-node-id=(["'])(.*?)\1\]/);
-    if(nodeIdMatch){
-     const wanted=nodeIdMatch[2];
-     el=[...document.querySelectorAll("[data-node-id]")].find(node=>node.getAttribute("data-node-id")===wanted)||null;
-    }
-   }
-   // The editor iframe and live page can have different image paths after
-   // applySite rebuilds the logo. Resolve those edits through stable logo IDs.
-   if(!el&&/hero-art-logo/.test(String(selector))){
-    const logo=document.getElementById("hero-art-logo");
-    el=/\bimg\b/i.test(String(selector))?(logo?.querySelector("img")||null):logo;
-   }
-   if(!el&&/hero-logo-icon/.test(String(selector))){
-    const logo=document.getElementById("hero-logo-icon");
-    el=/\bimg\b/i.test(String(selector))?(logo?.querySelector("img")||null):logo;
-   }
-   if(!el||!patch)continue;
+   if(!patch)continue;
+   const el=resolve(selector);if(!el)continue;
    if(typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
-   if(typeof patch.src==="string"&&el.matches("img")&&el.getAttribute("src")!==patch.src)el.src=patch.src;
+   if(typeof patch.src==="string"){
+    const image=el.matches("img")?el:el.querySelector?.("img");
+    if(image&&image.getAttribute("src")!==patch.src)image.src=patch.src;
+   }
    if(typeof patch.href==="string"&&el.matches("a")&&el.getAttribute("href")!==patch.href)el.href=patch.href;
    if(typeof patch.hidden==="boolean"&&el.hidden!==patch.hidden)el.hidden=patch.hidden;
    if(typeof patch.animation==="string"){
@@ -112,8 +111,8 @@ function applyVisualEdits(edits){
    for(const key of allowed){const value=patch.style?.[key];if(typeof value==="string"&&value.length<100&&el.style[key]!==value)el.style[key]=value}
   }
   for(const [parentSelector,order] of Object.entries(edits.orders||{})){
-   let parent;try{parent=document.querySelector(parentSelector)}catch(e){}if(!parent||!Array.isArray(order))continue;
-   for(const selector of order){let child;try{child=document.querySelector(selector)}catch(e){}if(child&&child.parentElement===parent&&parent.lastElementChild!==child)parent.appendChild(child)}
+   const parent=resolve(parentSelector);if(!parent||!Array.isArray(order))continue;
+   for(const selector of order){const child=resolve(selector);if(child&&child.parentElement===parent&&parent.lastElementChild!==child)parent.appendChild(child)}
   }
  };
  apply();
