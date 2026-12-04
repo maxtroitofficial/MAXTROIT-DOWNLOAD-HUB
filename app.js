@@ -87,6 +87,16 @@ function applyVisualEdits(edits){
      el=[...document.querySelectorAll("[data-node-id]")].find(node=>node.getAttribute("data-node-id")===wanted)||null;
     }
    }
+   // The editor iframe and live page can have different image paths after
+   // applySite rebuilds the logo. Resolve those edits through stable logo IDs.
+   if(!el&&/hero-art-logo/.test(String(selector))){
+    const logo=document.getElementById("hero-art-logo");
+    el=/\bimg\b/i.test(String(selector))?(logo?.querySelector("img")||null):logo;
+   }
+   if(!el&&/hero-logo-icon/.test(String(selector))){
+    const logo=document.getElementById("hero-logo-icon");
+    el=/\bimg\b/i.test(String(selector))?(logo?.querySelector("img")||null):logo;
+   }
    if(!el||!patch)continue;
    if(typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
    if(typeof patch.src==="string"&&el.matches("img")&&el.getAttribute("src")!==patch.src)el.src=patch.src;
