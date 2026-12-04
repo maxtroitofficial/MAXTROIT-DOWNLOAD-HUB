@@ -76,19 +76,16 @@ function applyVisualEdits(edits){
  window.__MAXTROIT_PUBLISHED_VISUAL_EDITS=edits;
  window.__MAXTROIT_VISUAL_EDITS=edits;
  const allowed=["color","backgroundColor","fontSize","fontWeight","fontFamily","fontStyle","textDecoration","padding","borderRadius","textAlign","width","maxWidth","margin","opacity","letterSpacing","lineHeight","boxShadow","display","animation","filter","textTransform","transform","position","zIndex","border","borderWidth","borderStyle","borderColor","minHeight","minWidth","height","backgroundImage","backgroundSize","backgroundPosition","cursor","clipPath","aspectRatio","objectFit","overflow","translate"];
- const resolve=(selector)=>{
+ const resolve=(selector,target)=>{
   let el=null;try{el=document.querySelector(selector)}catch(e){}
   if(el)return el;
-  const raw=String(selector||"");
-  const id=raw.match(/#([A-Za-z][\\w-]*)/);
-  if(id){el=document.getElementById(id[1]);if(el)return el}
-  for(const attr of ["data-node-id","data-section-id","data-download-id","data-id","name","aria-label"]){
-   const match=raw.match(new RegExp("\\["+attr+"=(?:\\\"([^\\\"]+)\\\"|'([^']+)'|([^\\]]+))\\]"));
-   const value=match&&(match[1]||match[2]||match[3]);
-   if(value){el=[...document.querySelectorAll("["+attr+"]")].find(node=>node.getAttribute(attr)===value)||null;if(el)return el}
-  }
-  if(/hero-art-logo/.test(raw))return document.getElementById("hero-art-logo");
-  if(/hero-logo-icon/.test(raw))return document.getElementById("hero-logo-icon");
+  const meta=target&&typeof target==="object"?target:{};
+  const attrs=meta.attrs&&typeof meta.attrs==="object"?meta.attrs:{};
+  for(const [attr,value] of Object.entries(attrs)){if(!value)continue;const candidates=[...document.querySelectorAll("["+attr+"]")].filter(node=>node.getAttribute(attr)===value&&(!meta.tag||node.tagName.toLowerCase()===meta.tag));if(candidates.length===1)return candidates[0];if(candidates.length>1&&meta.classes?.length){const match=candidates.find(node=>meta.classes.every(c=>node.classList.contains(c)));if(match)return match}}
+  if(meta.id){el=document.getElementById(meta.id);if(el&&(!meta.tag||el.tagName.toLowerCase()===meta.tag))return el}
+  if(meta.tag&&Array.isArray(meta.classes)&&meta.classes.length){const candidates=[...document.querySelectorAll(meta.tag)].filter(node=>meta.classes.some(c=>node.classList.contains(c)));if(candidates.length===1)return candidates[0];if(candidates.length>1&&meta.text){const match=candidates.find(node=>node.children.length===0&&String(node.textContent||"").trim().slice(0,100)===meta.text);if(match)return match}}
+  if(selector===" #hero-art-logo"||String(selector).includes("hero-art-logo"))return document.getElementById("hero-art-logo");
+  if(String(selector).includes("hero-logo-icon"))return document.getElementById("hero-logo-icon");
   return null;
  };
  const apply=()=>{
@@ -98,7 +95,7 @@ function applyVisualEdits(edits){
   let applied=0,missing=0;
   for(const [selector,patch] of Object.entries(current.elements||{})){
    if(!patch)continue;
-   const el=resolve(selector);if(!el){missing++;continue;}applied++;
+   const el=resolve(selector,patch.__target);if(!el){missing++;continue;}applied++;
    if(typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
    if(typeof patch.src==="string"){
     const image=el.matches("img")?el:el.querySelector?.("img");
@@ -115,6 +112,7 @@ function applyVisualEdits(edits){
    }
    for(const key of allowed){const value=patch.style?.[key];if(typeof value==="string"&&value.length<100&&el.style[key]!==value)el.style[key]=value}
   }
+  window.__MAXTROIT_VISUAL_EDIT_REPORT={updatedAt:Date.now(),applied,missing,total:Object.keys(current.elements||{}).length};
   for(const [parentSelector,order] of Object.entries(current.orders||{})){
    const parent=resolve(parentSelector);if(!parent||!Array.isArray(order))continue;
    for(const selector of order){const child=resolve(selector);if(child&&child.parentElement===parent&&parent.lastElementChild!==child)parent.appendChild(child)}
