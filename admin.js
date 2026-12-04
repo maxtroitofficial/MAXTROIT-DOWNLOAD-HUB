@@ -36,22 +36,26 @@ try{if(window.hubCloud?.ready&&hubCloud.auth){hubCloud.auth.onAuthStateChanged(r
 form.addEventListener("submit",async e=>{e.preventDefault();const d=new FormData(form),b=form.querySelector("button");if(!window.hubCloud?.ready||!hubCloud.auth){showLoginStatus("Login service unavailable. Please refresh the page.");return}b.disabled=true;showLoginStatus("Signing in…");try{const result=await hubCloud.auth.signInWithEmailAndPassword(String(d.get("email")||"").trim(),String(d.get("password")||""));if(!authOk(result.user)){showLoginStatus("This account is not authorised.");await hubCloud.auth.signOut()}}catch(err){const messages={"auth/invalid-credential":"Email or password is incorrect.","auth/user-not-found":"Email or password is incorrect.","auth/wrong-password":"Email or password is incorrect.","auth/too-many-requests":"Too many attempts. Wait a while and try again.","auth/network-request-failed":"Network error. Check your internet connection.","auth/operation-not-allowed":"Email/password sign-in is disabled in Firebase Authentication."};showLoginStatus(messages[err?.code]||("Login failed: "+(err?.message||err?.code||"Unknown error")))}finally{b.disabled=false}});
 $("#logout").onclick=()=>hubCloud.auth.signOut().catch(()=>{});
 function keyFor(el){
- if(el.id)return "#"+CSS.escape(el.id);
  const parts=[];let node=el;
+ const unique=selector=>{try{return doc.querySelectorAll(selector).length===1}catch(e){return false}};
  const segment=n=>{
   const tag=n.tagName.toLowerCase();
-  // Prefer persistent renderer identifiers over CSS classes or sibling positions.
-  for(const attr of ["data-node-id","data-section-id","data-download-id","data-id","name","aria-label"]){const value=n.getAttribute(attr);if(value){const candidate=tag+"["+attr+"="+JSON.stringify(value)+"]";try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
+  // Builder node IDs survive a fresh public render; prefer them over transient IDs/classes.
+  for(const attr of ["data-node-id","data-section-id","data-download-id","data-id","name","aria-label"]){
+   const value=n.getAttribute(attr);if(!value)continue;
+   const candidate=tag+"["+attr+"="+JSON.stringify(value)+"]";
+   if(unique(candidate))return candidate;
+  }
+  if(n.id){const candidate="#"+CSS.escape(n.id);if(unique(candidate))return candidate}
   const classes=[...n.classList].filter(c=>!c.startsWith("mx-")).sort();
-  if(classes.length){for(let count=classes.length;count>0;count--){const candidate=tag+classes.slice(0,count).map(c=>"."+CSS.escape(c)).join("");try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
+  if(classes.length){for(let count=classes.length;count>0;count--){const candidate=tag+classes.slice(0,count).map(c=>"."+CSS.escape(c)).join("");if(unique(candidate))return candidate}}
   const siblings=n.parentElement?[...n.parentElement.children].filter(x=>x.tagName===n.tagName):[];
   return tag+(siblings.length>1?":nth-of-type("+(siblings.indexOf(n)+1)+")":"");
  };
  while(node&&node.nodeType===1&&node!==doc.body&&parts.length<12){
-  if(node.id){parts.unshift("#"+CSS.escape(node.id));break}
   parts.unshift(segment(node));
   const candidate=parts.join(" > ");
-  try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}
+  if(unique(candidate))return candidate;
   node=node.parentElement;
  }
  return parts.join(" > ");
