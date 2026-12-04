@@ -16,7 +16,11 @@
    if(saved.publishedUpdatedAt!==stamp||stableJson(saved.publishedVisualEdits)!==stableJson(edits))throw Error("Public publish verification failed. Saved data match nahi hua.");
    visualPublishDirty=false;buttons();say("PUBLISH SAVED: Changes Firestore mein publish aur verify ho gaye. Naya edit karne tak Publish button disabled rahega.");
   }else{
-   say("SAVE SUCCESS: Draft Firestore mein save aur verify ho gaya. Public User Panel abhi change nahi hua — Publish to User Panel dabayein.");
+   // Saving a draft must never consume the pending public publish action.
+   // Keep Publish enabled until the published document is successfully verified.
+   visualPublishDirty=true;
+   buttons();
+   say("SAVE SUCCESS: Draft Firestore mein save aur verify ho gaya. Publish to User Panel abhi bhi ready hai.");
   }
  }catch(e){say((publish?"PUBLISH FAILED: ":"SAVE FAILED: ")+editorError(e))}
  finally{actionButtons.forEach(b=>{b.removeAttribute("aria-busy")});actionButtons.forEach(b=>{if(b.id!=="publish"&&b.dataset.editorAction!=="publish")b.disabled=false});buttons()}
