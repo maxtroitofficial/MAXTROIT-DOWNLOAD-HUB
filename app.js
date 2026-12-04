@@ -77,7 +77,17 @@ function applyVisualEdits(edits){
  const allowed=["color","backgroundColor","fontSize","fontWeight","fontFamily","fontStyle","textDecoration","padding","borderRadius","textAlign","width","maxWidth","margin","opacity","letterSpacing","lineHeight","boxShadow","display","animation","filter","textTransform","transform","position","zIndex","border","borderWidth","borderStyle","borderColor","minHeight","minWidth","height","backgroundImage","backgroundSize","backgroundPosition","cursor","clipPath","aspectRatio","objectFit","overflow","translate"];
  const apply=()=>{
   for(const [selector,patch] of Object.entries(edits.elements||{})){
-   let el;try{el=document.querySelector(selector)}catch(e){}if(!el||!patch)continue;
+   let el;try{el=document.querySelector(selector)}catch(e){}
+   // Selectors are captured inside the editor iframe. If the public DOM structure
+   // differs, resolve the persistent Builder node ID before silently skipping.
+   if(!el){
+    const nodeIdMatch=String(selector).match(/\\[data-node-id=(["'])(.*?)\\1\\]/);
+    if(nodeIdMatch){
+     const wanted=nodeIdMatch[2];
+     el=[...document.querySelectorAll("[data-node-id]")].find(node=>node.getAttribute("data-node-id")===wanted)||null;
+    }
+   }
+   if(!el||!patch)continue;
    if(typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
    if(typeof patch.src==="string"&&el.matches("img")&&el.getAttribute("src")!==patch.src)el.src=patch.src;
    if(typeof patch.href==="string"&&el.matches("a")&&el.getAttribute("href")!==patch.href)el.href=patch.href;
