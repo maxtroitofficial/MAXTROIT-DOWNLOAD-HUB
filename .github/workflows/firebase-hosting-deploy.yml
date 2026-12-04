@@ -39,5 +39,16 @@ jobs:
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
 
-      - name: Deploy Hosting and Firestore rules
-        run: firebase deploy --only hosting,firestore:rules,storage --project maxtroit-download-hub --non-interactive
+      - name: Deploy Hosting
+        run: firebase deploy --only hosting --project maxtroit-download-hub --non-interactive
+
+      - name: Deploy Firestore rules
+        run: firebase deploy --only firestore:rules --project maxtroit-download-hub --non-interactive
+
+      - name: Deploy Storage rules (permission check)
+        continue-on-error: true
+        run: |
+          firebase deploy --only storage --project maxtroit-download-hub --non-interactive || {
+            echo '::warning::Storage rules were not deployed. The deploy service account needs permission to read the Firebase default Storage bucket (403 firebase.storage.defaultBucket.get). Hosting and Firestore deployment remain successful.'
+            exit 0
+          }
