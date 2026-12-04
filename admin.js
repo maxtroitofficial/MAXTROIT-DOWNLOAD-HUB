@@ -19,7 +19,7 @@
    say("SAVE SUCCESS: Draft Firestore mein save aur verify ho gaya. Public User Panel abhi change nahi hua — Publish to User Panel dabayein.");
   }
  }catch(e){say((publish?"PUBLISH FAILED: ":"SAVE FAILED: ")+editorError(e))}
- finally{buttons.forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy")})}
+ finally{buttons.forEach(b=>{b.removeAttribute("aria-busy")});buttons.forEach(b=>{if(b.id!=="publish"&&b.dataset.editorAction!=="publish")b.disabled=false});buttons()}
 }
 document.addEventListener("click",event=>{
  const button=event.target.closest("#save,#publish,[data-editor-action]");
