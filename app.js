@@ -73,6 +73,7 @@ function applyTemplate(id,pack){const allowed=["midnight","clean","neon","editor
 function paramsTemplatePreview(){try{const raw=new URLSearchParams(location.search).get("templateData");return raw?JSON.parse(raw):null}catch(e){return null}}
 function applyVisualEdits(edits){
  if(!edits||typeof edits!=="object")return;
+ window.__MAXTROIT_PUBLISHED_VISUAL_EDITS=edits;
  window.__MAXTROIT_VISUAL_EDITS=edits;
  const allowed=["color","backgroundColor","fontSize","fontWeight","fontFamily","fontStyle","textDecoration","padding","borderRadius","textAlign","width","maxWidth","margin","opacity","letterSpacing","lineHeight","boxShadow","display","animation","filter","textTransform","transform","position","zIndex","border","borderWidth","borderStyle","borderColor","minHeight","minWidth","height","backgroundImage","backgroundSize","backgroundPosition","cursor","clipPath","aspectRatio","objectFit","overflow","translate"];
  const resolve=(selector)=>{
@@ -91,9 +92,13 @@ function applyVisualEdits(edits){
   return null;
  };
  const apply=()=>{
-  for(const [selector,patch] of Object.entries(edits.elements||{})){
+  // Always read the latest published payload. The observer is long-lived and
+  // must not retain the empty/old object captured by the first Firestore event.
+  const current=window.__MAXTROIT_PUBLISHED_VISUAL_EDITS||edits;
+  let applied=0,missing=0;
+  for(const [selector,patch] of Object.entries(current.elements||{})){
    if(!patch)continue;
-   const el=resolve(selector);if(!el)continue;
+   const el=resolve(selector);if(!el){missing++;continue;}applied++;
    if(typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
    if(typeof patch.src==="string"){
     const image=el.matches("img")?el:el.querySelector?.("img");
@@ -110,7 +115,7 @@ function applyVisualEdits(edits){
    }
    for(const key of allowed){const value=patch.style?.[key];if(typeof value==="string"&&value.length<100&&el.style[key]!==value)el.style[key]=value}
   }
-  for(const [parentSelector,order] of Object.entries(edits.orders||{})){
+  for(const [parentSelector,order] of Object.entries(current.orders||{})){
    const parent=resolve(parentSelector);if(!parent||!Array.isArray(order))continue;
    for(const selector of order){const child=resolve(selector);if(child&&child.parentElement===parent&&parent.lastElementChild!==child)parent.appendChild(child)}
   }
@@ -119,7 +124,9 @@ function applyVisualEdits(edits){
  if(!window.__MAXTROIT_VISUAL_OBSERVER&&document.body&&new URLSearchParams(location.search).get("visualEditorPreview")!=="1"){
   let queued=false;
   window.__MAXTROIT_VISUAL_OBSERVER=new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;apply()})});
-  window.__MAXTROIT_VISUAL_OBSERVER.observe(document.body,{childList:true,subtree:true});
+  // Reapply after either DOM reconstruction or later scripts changing element
+  // attributes. apply() compares current values first, so this cannot loop.
+  window.__MAXTROIT_VISUAL_OBSERVER.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","src","href","hidden"]});
  }
 }
 
