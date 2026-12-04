@@ -81,7 +81,7 @@ function applyVisualEdits(edits){
    // Selectors are captured inside the editor iframe. If the public DOM structure
    // differs, resolve the persistent Builder node ID before silently skipping.
    if(!el){
-    const nodeIdMatch=String(selector).match(/\\[data-node-id=(["'])(.*?)\\1\\]/);
+    const nodeIdMatch=String(selector).match(/\[data-node-id=(["'])(.*?)\1\]/);
     if(nodeIdMatch){
      const wanted=nodeIdMatch[2];
      el=[...document.querySelectorAll("[data-node-id]")].find(node=>node.getAttribute("data-node-id")===wanted)||null;
