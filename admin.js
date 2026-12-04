@@ -14,7 +14,7 @@
    await editorFirestoreWait(()=>hubCloud.db.collection("siteConfig").doc("public").set({visualEditsUpdated:stamp},{merge:true}),"Public publish compatibility marker");
    const check=await editorFirestoreWait(()=>ref.get(),"Public publish verification"),saved=check.data()||{};
    if(saved.publishedUpdatedAt!==stamp||stableJson(saved.publishedVisualEdits)!==stableJson(edits))throw Error("Public publish verification failed. Saved data match nahi hua.");
-   say("PUBLISH SUCCESS: Changes public User Panel ke Firestore settings mein publish aur verify ho gaye. User Panel ko refresh karke check karein.");
+   say("PUBLISH SAVED: Firestore mein publish data verify ho gaya. Live User Panel par har selected element ka match hona abhi verify nahi hua; agar change na dikhe to editor status mein selector issue report hoga.");
   }else{
    say("SAVE SUCCESS: Draft Firestore mein save aur verify ho gaya. Public User Panel abhi change nahi hua — Publish to User Panel dabayein.");
   }
@@ -39,9 +39,11 @@ function keyFor(el){
  if(el.id)return "#"+CSS.escape(el.id);
  const parts=[];let node=el;
  const segment=n=>{
-  const tag=n.tagName.toLowerCase(),classes=[...n.classList].filter(c=>!c.startsWith("mx-")).sort();
-  if(classes.length){for(let count=classes.length;count>0;count--){const candidate=tag+classes.slice(0,count).map(c=>"."+CSS.escape(c)).join("");try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
+  const tag=n.tagName.toLowerCase();
+  // Prefer persistent renderer identifiers over CSS classes or sibling positions.
   for(const attr of ["data-node-id","data-section-id","data-download-id","data-id","name","aria-label"]){const value=n.getAttribute(attr);if(value){const candidate=tag+"["+attr+"="+JSON.stringify(value)+"]";try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
+  const classes=[...n.classList].filter(c=>!c.startsWith("mx-")).sort();
+  if(classes.length){for(let count=classes.length;count>0;count--){const candidate=tag+classes.slice(0,count).map(c=>"."+CSS.escape(c)).join("");try{if(doc.querySelectorAll(candidate).length===1)return candidate}catch(e){}}}
   const siblings=n.parentElement?[...n.parentElement.children].filter(x=>x.tagName===n.tagName):[];
   return tag+(siblings.length>1?":nth-of-type("+(siblings.indexOf(n)+1)+")":"");
  };
