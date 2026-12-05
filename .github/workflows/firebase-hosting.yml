@@ -29,5 +29,4 @@ jobs:
         run: firebase deploy --only hosting --project maxtroit-download-hub --non-interactive
       - name: Deploy Firestore security rules
         run: firebase deploy --only firestore:rules --project maxtroit-download-hub --non-interactive
-      - name: Deploy Firebase Storage rules
-        run: firebase deploy --only storage --project maxtroit-download-hub --non-interactive
+      # Cloud Storage for Firebase requires Blaze billing; keep the Spark/free deploy limited to Hosting and Firestore.
