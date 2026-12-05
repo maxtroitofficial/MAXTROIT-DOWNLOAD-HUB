@@ -78,8 +78,18 @@ function applyVisualEdits(edits){
  const allowed=["color","backgroundColor","fontSize","fontWeight","fontFamily","fontStyle","textDecoration","padding","borderRadius","textAlign","width","maxWidth","margin","opacity","letterSpacing","lineHeight","boxShadow","display","animation","filter","textTransform","transform","position","zIndex","border","borderWidth","borderStyle","borderColor","minHeight","minWidth","height","backgroundImage","backgroundSize","backgroundPosition","cursor","clipPath","aspectRatio","objectFit","overflow","translate"];
  const resolve=(selector,target)=>{
   let el=null;try{el=document.querySelector(selector)}catch(e){}
-  if(el)return el;
   const meta=target&&typeof target==="object"?target:{};
+  // A selector can still match after the public page is rebuilt, but point to
+  // a different sibling. Validate the saved element fingerprint before using it.
+  if(el&&meta.tag){
+   const sameTag=el.tagName.toLowerCase()===meta.tag;
+   const sameId=!meta.id||el.id===meta.id;
+   const attrsToCheck=meta.attrs&&typeof meta.attrs==="object"?Object.entries(meta.attrs):[];
+   const sameAttrs=attrsToCheck.every(([name,value])=>el.getAttribute(name)===value);
+   const sameClasses=!Array.isArray(meta.classes)||!meta.classes.length||meta.classes.every(name=>el.classList.contains(name));
+   if(sameTag&&sameId&&sameAttrs&&sameClasses)return el;
+   el=null;
+  }else if(el&&!target)return el;
   const attrs=meta.attrs&&typeof meta.attrs==="object"?meta.attrs:{};
   for(const [attr,value] of Object.entries(attrs)){if(!value)continue;const candidates=[...document.querySelectorAll("["+attr+"]")].filter(node=>node.getAttribute(attr)===value&&(!meta.tag||node.tagName.toLowerCase()===meta.tag));if(candidates.length===1)return candidates[0];if(candidates.length>1&&meta.classes?.length){const match=candidates.find(node=>meta.classes.every(c=>node.classList.contains(c)));if(match)return match}}
   if(meta.id){el=document.getElementById(meta.id);if(el&&(!meta.tag||el.tagName.toLowerCase()===meta.tag))return el}
