@@ -29,14 +29,19 @@
  </div>
  <div class="auto-action-layout">
   <div class="auto-action-preview-wrap">
-   <div class="auto-action-preview-heading"><strong>Public User Panel Preview</strong><span>Drag karke chhodo ya kisi element par tap karo.</span></div>
+   <div class="auto-action-preview-heading"><strong>Public User Panel Preview</strong><span>⌖ Cursor mode se kisi bhi element ko point karke tap karein. Selected element preview mein highlight hoga.</span></div>
    <iframe id="auto-action-preview-frame" title="One-Time Auto Action ka alag User Panel preview" src="index.html?autoActionPreview=1"></iframe>
   </div>
   <div class="auto-action-card">
    <h3>Trigger Setup</h3>
    <p>Preview mein Select Trigger dabao. Phir target element par tap karo, ya drag karke jis element par chhodoge woh select ho jayega.</p>
-   <button id="auto-action-pick" type="button" class="primary">Select Trigger in This Preview</button>
-   <label>Selected target<input id="auto-action-selector" type="text" readonly placeholder="Abhi koi target select nahi hai"></label>
+   <div class="auto-action-trigger-tools">
+    <button id="auto-action-pick" type="button" class="primary">⌖ Select Trigger</button>
+    <button id="auto-action-clear" type="button">Clear Selection</button>
+    <button id="auto-action-remove" type="button" class="danger">Remove Saved Trigger</button>
+   </div>
+   <div class="auto-action-target-readout"><span class="auto-action-target-dot"></span><div><b>Selected Trigger</b><small id="auto-action-target-state">No target selected</small></div></div>
+   <label>Target selector<input id="auto-action-selector" type="text" readonly placeholder="Tap Select Trigger, then choose an element in the preview"></label>
    <label>Page open hone par action<select id="auto-action-type"><option value="focus">Focus input / search</option><option value="scroll">Scroll to selected element</option><option value="open-details">Open details section</option></select></label>
    <label class="auto-action-enable"><input id="auto-action-enabled" type="checkbox"> Enable on public User Panel</label>
    <div class="auto-action-buttons"><button id="auto-action-save" type="button" class="primary">Save Auto Action</button><button id="auto-action-disable" type="button">Disable</button></div>
