@@ -7,13 +7,16 @@
  actionButtons.forEach(b=>{b.disabled=true;b.setAttribute("aria-busy","true")});
  say(publish?"Publish ho raha hai — please wait…":"Draft Firestore mein save ho raha hai…");
  try{
-  const stamp=await saveDraft();
+  const savedDraft=await saveDraft();
+  const stamp=savedDraft.stamp;
   if(publish){
    const ref=hubCloud.db.collection("siteConfig").doc("visualEditor");
-   await editorFirestoreWait(()=>ref.set({publishedVisualEdits:JSON.parse(stableJson(edits)),publishedUpdatedAt:stamp},{merge:true}),"Public publish write");
+   // Publish the exact fingerprint-enriched payload that was saved and verified.
+   // Publishing raw edits here discarded __target, preventing public fallback resolution.
+   await editorFirestoreWait(()=>ref.set({publishedVisualEdits:savedDraft.draft,publishedUpdatedAt:stamp},{merge:true}),"Public publish write");
    await editorFirestoreWait(()=>hubCloud.db.collection("siteConfig").doc("public").set({visualEditsUpdated:stamp},{merge:true}),"Public publish compatibility marker");
    const check=await editorFirestoreWait(()=>ref.get(),"Public publish verification"),saved=check.data()||{};
-   if(saved.publishedUpdatedAt!==stamp||stableJson(saved.publishedVisualEdits)!==stableJson(edits))throw Error("Public publish verification failed. Saved data match nahi hua.");
+   if(saved.publishedUpdatedAt!==stamp||stableJson(saved.publishedVisualEdits)!==stableJson(savedDraft.draft))throw Error("Public publish verification failed. Saved data match nahi hua.");
    visualPublishDirty=false;buttons();say("PUBLISH SAVED: Changes Firestore mein publish aur verify ho gaye. Naya edit karne tak Publish button disabled rahega.");
   }else{
    // Saving a draft must never consume the pending public publish action.
@@ -323,7 +326,7 @@ function stableJson(value){if(Array.isArray(value))return "["+value.map(stableJs
 function editorError(e){return (e?.code?e.code+" — ":"")+(e?.message||String(e)||"Unknown error")}
 async function editorFirestoreWait(task,label,ms=15000){let timer;try{return await Promise.race([Promise.resolve().then(task),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+" timeout: Firebase se 15 seconds mein response nahi mila. Internet check karke dobara try karein.")),ms)})])}finally{clearTimeout(timer)}}
 function visualTargetFingerprint(el){const attrs={};for(const name of ["data-node-id","data-section-id","data-download-id","data-id","name","aria-label"]){const value=el.getAttribute(name);if(value)attrs[name]=value}return {tag:el.tagName.toLowerCase(),id:el.id||"",attrs,classes:[...el.classList].filter(c=>!c.startsWith("mx-")).slice(0,8),text:(el.children.length===0?String(el.textContent||"").trim():"").slice(0,100)}}
-async function saveDraft(){if(!window.hubCloud?.ready||!hubCloud.auth||!hubCloud.db)throw Error("Firebase service not ready. Refresh and sign in again.");if(!authOk(hubCloud.auth.currentUser))throw Error("Admin login required");const ref=hubCloud.db.collection("siteConfig").doc("visualEditor"),snap=await editorFirestoreWait(()=>ref.get(),"Draft read"),stamp=Date.now(),draft=JSON.parse(stableJson(edits));for(const [selector,patch] of Object.entries(draft.elements||{})){try{const target=doc?.querySelector(selector);if(target&&patch)patch.__target=visualTargetFingerprint(target)}catch(e){}}await editorFirestoreWait(()=>ref.set({draftVisualEdits:draft,draftUpdatedAt:stamp},{merge:true}),"Draft write");const check=await editorFirestoreWait(()=>ref.get(),"Draft verification"),saved=check.data()||{};if(saved.draftUpdatedAt!==stamp||stableJson(saved.draftVisualEdits)!==stableJson(draft))throw Error("Draft save verify failed. Firestore data did not match the saved draft.");return stamp}
+async function saveDraft(){if(!window.hubCloud?.ready||!hubCloud.auth||!hubCloud.db)throw Error("Firebase service not ready. Refresh and sign in again.");if(!authOk(hubCloud.auth.currentUser))throw Error("Admin login required");const ref=hubCloud.db.collection("siteConfig").doc("visualEditor"),snap=await editorFirestoreWait(()=>ref.get(),"Draft read"),stamp=Date.now(),draft=JSON.parse(stableJson(edits));for(const [selector,patch] of Object.entries(draft.elements||{})){try{const target=doc?.querySelector(selector);if(target&&patch)patch.__target=visualTargetFingerprint(target)}catch(e){}}await editorFirestoreWait(()=>ref.set({draftVisualEdits:draft,draftUpdatedAt:stamp},{merge:true}),"Draft write");const check=await editorFirestoreWait(()=>ref.get(),"Draft verification"),saved=check.data()||{};if(saved.draftUpdatedAt!==stamp||stableJson(saved.draftVisualEdits)!==stableJson(draft))throw Error("Draft save verify failed. Firestore data did not match the saved draft.");return {stamp,draft}}
 
 
 /* Flash logo actions run inside the same scope as the save state. */
