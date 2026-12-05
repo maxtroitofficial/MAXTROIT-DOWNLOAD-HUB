@@ -159,15 +159,45 @@ html,body{background:var(--dh-bg)!important;color:var(--dh-text)!important;font-
  #admin-app>.preview-area.preview-expanded>.preview-heading #editor-status{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:11px!important}
 }
 
-/* Auto Action: keep the actual website preview visible while admin configures its target. */
-body.auto-action-workspace #admin-app>.preview-area{display:grid!important;min-height:62vh!important;grid-template-columns: minmax(0,1fr)!important;grid-template-rows:auto minmax(420px,62vh)!important;overflow:visible!important}
-body.auto-action-workspace #admin-app>.preview-area>.we-sidebar{display:none!important}
-body.auto-action-workspace #admin-app>.preview-area>#site-preview{display:block!important;grid-column:1!important;grid-row:2!important;width:100%!important;height:62vh!important;min-height:420px!important;border:1px solid #53627c!important;border-radius:12px!important;background:#fff!important}
-body.auto-action-workspace #admin-app>.auto-action-panel{position:relative!important;z-index:5!important;width:min(980px,94%)!important;margin:16px auto 50px!important}
-body.auto-action-workspace #admin-app>.auto-action-panel .auto-action-card{border-color:#22d3ee!important}
-body.auto-action-workspace #admin-app .mx-auto-action-target{outline:3px solid #22d3ee!important;outline-offset:4px!important}
+/* One-Time Auto Action is an isolated full-screen admin workspace. */
+body.auto-action-workspace{overflow:hidden!important}
+body.auto-action-workspace #admin-app>.topbar,
+body.auto-action-workspace #admin-app>.preview-area,
+body.auto-action-workspace #admin-app>.admin-dashboard,
+body.auto-action-workspace #admin-app>section:not(#auto-action-panel),
+body.auto-action-workspace #admin-app>.tool-dock{display:none!important}
+body.auto-action-workspace #admin-app{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;z-index:2000!important}
+body.auto-action-workspace #admin-app>.auto-action-panel{
+ display:flex!important;position:fixed!important;inset:0!important;z-index:2001!important;
+ width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+ margin:0!important;padding:clamp(12px,2vw,24px)!important;box-sizing:border-box!important;
+ flex-direction:column!important;gap:14px!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ background:radial-gradient(ellipse at 12% 0%,#24204b 0,transparent 42%),#0B0F1A!important;
+ border:0!important;border-radius:0!important;
+}
+#auto-action-panel[hidden]{display:none!important}
+.auto-action-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto}
+.auto-action-workspace-head h2{margin:4px 0!important;font-size:clamp(21px,3vw,30px)!important}
+.auto-action-workspace-head p{margin:4px 0!important}
+.auto-action-workspace-head button,.auto-action-buttons button,#auto-action-pick{min-height:44px!important;padding:10px 14px!important;border:1px solid var(--dh-border)!important;border-radius:11px!important;background:var(--dh-surface-2)!important;color:var(--dh-text)!important;font-weight:700!important}
+#auto-action-pick,.auto-action-buttons .primary{background:linear-gradient(110deg,#7c5cff,#5b8cff)!important;border:0!important;color:#fff!important}
+.auto-action-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:14px;min-height:0;flex:1 0 auto}
+.auto-action-preview-wrap,.auto-action-card{min-width:0;min-height:0;padding:14px;border:1px solid var(--dh-border);border-radius:16px;background:var(--dh-surface);display:flex;flex-direction:column;gap:10px}
+.auto-action-preview-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.auto-action-preview-wrap iframe{display:block;width:100%;height:100%;min-height:480px;flex:1;border:1px solid var(--dh-border);border-radius:11px;background:#fff}
+.auto-action-card{overflow-y:auto}
+.auto-action-card h3{margin:0}
+.auto-action-card p{line-height:1.5}
+.auto-action-card label{display:grid;gap:7px;color:var(--dh-muted);font-size:13px;font-weight:650}
+.auto-action-card .auto-action-enable{display:flex;align-items:center;gap:9px}
+.auto-action-card .auto-action-enable input{width:18px;height:18px}
+.auto-action-buttons{display:flex;gap:9px;flex-wrap:wrap}
+#auto-action-status{padding:10px;border:1px solid var(--dh-border);border-radius:10px;background:#0d1424}
 @media(max-width:767px){
- body.auto-action-workspace #admin-app>.preview-area{grid-template-rows:auto minmax(58vh,62vh)!important;min-height:60vh!important}
- body.auto-action-workspace #admin-app>.preview-area>#site-preview{height:58vh!important;min-height:390px!important}
- body.auto-action-workspace #admin-app>.auto-action-panel{width:94%!important;margin:12px auto 38px!important}
+ .auto-action-workspace-head{align-items:flex-start}
+ .auto-action-workspace-head button{flex:0 0 auto;font-size:12px;padding:8px 10px!important}
+ .auto-action-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(320px,52dvh) auto;flex:0 0 auto}
+ .auto-action-preview-wrap{min-height:0;padding:10px}
+ .auto-action-preview-wrap iframe{height:48dvh;min-height:300px;flex:0 0 auto}
+ .auto-action-card{overflow:visible}
 }
