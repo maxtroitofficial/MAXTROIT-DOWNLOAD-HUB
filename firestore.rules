@@ -11,7 +11,7 @@ service cloud.firestore {
     }
     match /siteConfig/{configId} {
       // Public download pages must read the shared unlock actions.
-      allow read: if isAdmin() || configId == "public" || configId == "unlockLinkSettings" || configId == "flashLogo" || configId == "visualEditor";
+      allow read: if isAdmin() || configId == "public" || configId == "publicLogo" || configId == "unlockLinkSettings" || configId == "flashLogo" || configId == "visualEditor";
       // Only the configured admin account may change site settings.
       allow create, update, delete: if isAdmin();
     }
