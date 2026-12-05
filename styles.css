@@ -1344,8 +1344,8 @@ html[data-social-animation] .footer-social-links a:nth-child(3n){animation-delay
 /* Keep the hero logo slot geometrically identical when the uploaded logo is removed. */
 .hero-logo-badge:not(.has-uploaded-logo) .hero-logo-icon{
  position:relative!important;inset:auto!important;
- width:84px!important;height:84px!important;min-height:84px!important;
- flex:0 0 84px!important;display:grid!important;
+ width:94px!important;height:94px!important;min-height:94px!important;
+ flex:0 0 94px!important;display:grid!important;
  place-items:center!important;align-self:center!important;
  background:transparent!important;border-radius:50%!important;
 }
@@ -1354,6 +1354,6 @@ html[data-social-animation] .footer-social-links a:nth-child(3n){animation-delay
 }
 @media(max-width:650px){
  .hero-logo-badge:not(.has-uploaded-logo) .hero-logo-icon{
-  width:70px!important;height:70px!important;min-height:70px!important;flex-basis:70px!important;
+  width:82px!important;height:82px!important;min-height:82px!important;flex-basis:82px!important;
  }
 }
