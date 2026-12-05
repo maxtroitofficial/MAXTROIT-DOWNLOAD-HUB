@@ -160,14 +160,14 @@ html,body{background:var(--dh-bg)!important;color:var(--dh-text)!important;font-
 }
 
 /* Auto Action: keep the actual website preview visible while admin configures its target. */
-#admin-app.auto-action-workspace>.preview-area{display:grid!important;min-height:62vh!important;grid-template-columns: minmax(0,1fr)!important;grid-template-rows:auto minmax(420px,62vh)!important;overflow:visible!important}
-#admin-app.auto-action-workspace>.preview-area>.we-sidebar{display:none!important}
-#admin-app.auto-action-workspace>.preview-area>#site-preview{display:block!important;grid-column:1!important;grid-row:2!important;width:100%!important;height:62vh!important;min-height:420px!important;border:1px solid #53627c!important;border-radius:12px!important;background:#fff!important}
-#admin-app.auto-action-workspace>.auto-action-panel{position:relative!important;z-index:5!important;width:min(980px,94%)!important;margin:16px auto 50px!important}
-#admin-app.auto-action-workspace>.auto-action-panel .auto-action-card{border-color:#22d3ee!important}
-#admin-app.auto-action-workspace .mx-auto-action-target{outline:3px solid #22d3ee!important;outline-offset:4px!important}
+body.auto-action-workspace #admin-app>.preview-area{display:grid!important;min-height:62vh!important;grid-template-columns: minmax(0,1fr)!important;grid-template-rows:auto minmax(420px,62vh)!important;overflow:visible!important}
+body.auto-action-workspace #admin-app>.preview-area>.we-sidebar{display:none!important}
+body.auto-action-workspace #admin-app>.preview-area>#site-preview{display:block!important;grid-column:1!important;grid-row:2!important;width:100%!important;height:62vh!important;min-height:420px!important;border:1px solid #53627c!important;border-radius:12px!important;background:#fff!important}
+body.auto-action-workspace #admin-app>.auto-action-panel{position:relative!important;z-index:5!important;width:min(980px,94%)!important;margin:16px auto 50px!important}
+body.auto-action-workspace #admin-app>.auto-action-panel .auto-action-card{border-color:#22d3ee!important}
+body.auto-action-workspace #admin-app .mx-auto-action-target{outline:3px solid #22d3ee!important;outline-offset:4px!important}
 @media(max-width:767px){
- #admin-app.auto-action-workspace>.preview-area{grid-template-rows:auto minmax(58vh,62vh)!important;min-height:60vh!important}
- #admin-app.auto-action-workspace>.preview-area>#site-preview{height:58vh!important;min-height:390px!important}
- #admin-app.auto-action-workspace>.auto-action-panel{width:94%!important;margin:12px auto 38px!important}
+ body.auto-action-workspace #admin-app>.preview-area{grid-template-rows:auto minmax(58vh,62vh)!important;min-height:60vh!important}
+ body.auto-action-workspace #admin-app>.preview-area>#site-preview{height:58vh!important;min-height:390px!important}
+ body.auto-action-workspace #admin-app>.auto-action-panel{width:94%!important;margin:12px auto 38px!important}
 }
