@@ -201,3 +201,13 @@ body.auto-action-workspace #admin-app>.auto-action-panel{
  .auto-action-preview-wrap iframe{height:48dvh;min-height:300px;flex:0 0 auto}
  .auto-action-card{overflow:visible}
 }
+
+/* Visible Auto Action target picker and trigger management controls. */
+.auto-action-trigger-tools{display:flex;gap:8px;flex-wrap:wrap}
+.auto-action-trigger-tools button{min-height:44px;padding:9px 12px;border:1px solid var(--dh-border);border-radius:10px;background:var(--dh-surface-2);color:var(--dh-text);font-weight:750}
+.auto-action-trigger-tools #auto-action-pick{background:linear-gradient(110deg,#7c5cff,#5b8cff);color:#fff;border:0}
+.auto-action-trigger-tools #auto-action-remove{border-color:#b94a5b;color:#ff9eaa}
+.auto-action-target-readout{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid #22d3ee66;border-radius:11px;background:#082432}
+.auto-action-target-readout b,.auto-action-target-readout small{display:block}
+.auto-action-target-readout small{margin-top:3px;color:var(--dh-muted);overflow-wrap:anywhere}
+.auto-action-target-dot{width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:#00c8ff;box-shadow:0 0 0 5px #00c8ff22}
