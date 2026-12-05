@@ -35,8 +35,8 @@ function bindPreview(){
 }
 function mode(open){
  panel.hidden=!open;tab.setAttribute("aria-pressed",String(open));document.body.classList.toggle("auto-action-workspace",open);
- if(open){document.querySelector(".preview-area")?.setAttribute("aria-hidden","true");if(frame.contentDocument?.readyState==="complete")bindPreview();load();}
- else{document.querySelector(".preview-area")?.removeAttribute("aria-hidden");picked=false}
+ if(open){picked=false;panel.scrollTop=0;requestAnimationFrame(()=>{if(frame.contentDocument?.readyState==="complete")bindPreview();});load();}
+ else{picked=false;targetElement=null;document.querySelectorAll(".auto-action-workspace").forEach(n=>n.classList.remove("auto-action-workspace"));}
 }
 tab.addEventListener("click",()=>mode(panel.hidden));
 $("#auto-action-back").addEventListener("click",()=>mode(false));
