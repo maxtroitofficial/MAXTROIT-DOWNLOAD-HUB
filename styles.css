@@ -1357,3 +1357,24 @@ html[data-social-animation] .footer-social-links a:nth-child(3n){animation-delay
   width:82px!important;height:82px!important;min-height:82px!important;flex-basis:82px!important;
  }
 }
+
+
+/* Public User Panel: keep the complete hero logo block centered on the live page. */
+.hero-copy > .hero-kicker-row,
+.hero-kicker-row{
+ width:100%!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ text-align:center!important;
+}
+.hero-kicker-row > .hero-logo-badge{
+ align-self:center!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+}
+.hero-kicker-row > .eyebrow{
+ width:100%!important;
+ text-align:center!important;
+}
