@@ -115,6 +115,25 @@ function setFlashEditorMode(open){
  if(open){renderFlashPreview();replayFlashPreview();requestAnimationFrame(()=>window.scrollTo({top:0,behavior:"instant"}))}
 }
 $("#flash-editor-tab").addEventListener("click",()=>setFlashEditorMode($("#flash-editor-panel").hidden));
+async function optimizeSiteLogoDataUrl(file){
+ const maxBytes=650*1024;
+ if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error("PNG, JPG ya WebP image select karein.");
+ if(!window.createImageBitmap)throw Error("Is browser mein image optimization supported nahi hai. Chrome update karein.");
+ const bitmap=await createImageBitmap(file);
+ try{
+  const scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d");ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  for(const quality of [.94,.9,.86,.82,.78,.74,.7,.66]){
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+   if(blob&&blob.size<=maxBytes){
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Image read failed"));reader.readAsDataURL(blob)});
+    return dataUrl;
+   }
+  }
+  throw Error("Image optimize hone ke baad bhi 650 KB se badi hai. Chhoti image select karein.");
+ }finally{bitmap.close?.()}
+}
 /* Main website logo settings — separate from the Flash Screen logo. */
 function setLogoSettingsMode(open){
  const panel=$("#logo-settings-panel"),preview=document.querySelector(".preview-area"),flash=$("#flash-editor-panel"),design=$("#design-studio"),music=$("#music-admin"),social=$("#social-admin"),dock=document.querySelector(".tool-dock");
@@ -133,15 +152,15 @@ function renderSiteLogoPreview(){
 }
 async function loadLogoSettings(){
  const out=$("#site-logo-status");out.textContent="Logo settings load ho rahi hain…";
- try{const snap=await hubCloud.db.collection("siteConfig").doc("public").get(),data=snap.data()||{};siteLogoDraft=String(data.logo||"");siteLogoSavedSize=Math.max(32,Math.min(120,Number(data.siteLogoSize)||64));siteLogoFileDraft=null;$("#site-logo-size").value=siteLogoSavedSize;renderSiteLogoPreview();out.textContent=siteLogoDraft?"Saved website logo load ho gaya.":"Abhi custom website logo set nahi hai."}
+ try{const db=hubCloud.db,logoSnap=await db.collection("siteConfig").doc("publicLogo").get(),legacySnap=await db.collection("siteConfig").doc("public").get(),data=logoSnap.exists?(logoSnap.data()||{}):(legacySnap.data()||{});siteLogoDraft=String(data.logo||"");siteLogoSavedSize=Math.max(32,Math.min(120,Number(data.siteLogoSize)||64));siteLogoFileDraft=null;$("#site-logo-size").value=siteLogoSavedSize;renderSiteLogoPreview();out.textContent=siteLogoDraft?"Saved website logo load ho gaya.":"Abhi custom website logo set nahi hai."}
  catch(e){out.textContent="Logo settings load failed: "+e.message}
 }
 $("#logo-settings-tab").addEventListener("click",()=>setLogoSettingsMode($("#logo-settings-panel").hidden));
 $("#site-logo-size").addEventListener("input",renderSiteLogoPreview);
 $("#site-logo-file").addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;
- if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){ $("#site-logo-status").textContent="PNG, JPG, WebP ya GIF image select karein.";e.target.value="";return}
- if(file.size>5*1024*1024){$("#site-logo-status").textContent="Image 5 MB se chhoti honi chahiye.";e.target.value="";return}
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){ $("#site-logo-status").textContent="PNG, JPG ya WebP image select karein.";e.target.value="";return}
+ if(file.size>10*1024*1024){$("#site-logo-status").textContent="Original image 10 MB se chhoti honi chahiye; save se pehle optimize hogi.";e.target.value="";return}
  if(siteLogoPreviewUrl)URL.revokeObjectURL(siteLogoPreviewUrl);
  siteLogoFileDraft=file;siteLogoPreviewUrl=URL.createObjectURL(file);siteLogoDraft="pending-upload";
  renderSiteLogoPreview();$("#site-logo-status").textContent="Preview update ho gaya. Website par apply karne ke liye Save & Apply dabayein.";e.target.value="";
@@ -151,17 +170,10 @@ $("#site-logo-save").addEventListener("click",async()=>{
  const button=$("#site-logo-save"),out=$("#site-logo-status");if(!authOk(hubCloud.auth.currentUser)){out.textContent="Admin login required.";return}
  button.disabled=true;out.textContent="Website logo upload aur save ho raha hai…";
  try{
-  const uid=hubCloud.auth.currentUser.uid,ref=hubCloud.db.collection("siteConfig").doc("public"),size=Math.max(32,Math.min(120,Number($("#site-logo-size").value)||64));
+  const ref=hubCloud.db.collection("siteConfig").doc("publicLogo"),size=Math.max(32,Math.min(120,Number($("#site-logo-size").value)||64));
   let finalLogo=siteLogoDraft;
-  if(siteLogoFileDraft){
-   if(!window.firebase?.storage)throw Error("Firebase Storage SDK load nahi hua. Page refresh karke dobara try karein.");
-   const ext=({ "image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif" })[siteLogoFileDraft.type];
-   if(!ext)throw Error("Unsupported image format.");
-   const storageRef=firebase.storage().ref().child("builder-media/"+uid+"/site-logo-"+Date.now()+"."+ext);
-   const uploaded=await storageRef.put(siteLogoFileDraft,{contentType:siteLogoFileDraft.type,cacheControl:"public,max-age=31536000"});
-   finalLogo=await uploaded.ref.getDownloadURL();
-  }
-  await ref.set({logo:finalLogo,siteLogoSize:size},{merge:true});
+  if(siteLogoFileDraft)finalLogo=await optimizeSiteLogoDataUrl(siteLogoFileDraft);
+  await ref.set({logo:finalLogo,siteLogoSize:size,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   const check=await ref.get(),saved=check.data()||{};
   if(String(saved.logo||"")!==finalLogo||Number(saved.siteLogoSize)!==size)throw Error("Save verify nahi hua");
   siteLogoDraft=finalLogo;siteLogoFileDraft=null;siteLogoSavedSize=size;
