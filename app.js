@@ -105,14 +105,14 @@ function applyVisualEdits(edits){
   let applied=0,missing=0;
   for(const [selector,patch] of Object.entries(current.elements||{})){
    if(!patch)continue;
-   const el=resolve(selector,patch.__target);if(!el){missing++;continue;}/* Keep Admin Logo Settings as the source for logo content, but do not block legitimate Website Editor layout/style changes such as moving or resizing the logo. */const protectedLogo=el.matches("#brand-mark,#hero-logo-icon,#hero-art-logo,#hero-logo-badge,.brand-mark,.hero-logo")||!!el.closest("#brand-mark,#hero-logo-icon,#hero-art-logo,#hero-logo-badge,.brand-mark,.hero-logo");applied++;
+   const el=resolve(selector,patch.__target);if(!el){missing++;continue;}/* Keep Admin Logo Settings as the source for logo content, but do not block legitimate Website Editor layout/style changes such as moving or resizing the logo. */const logoSelector="#brand-mark,#hero-logo-icon,#hero-art-logo,#hero-logo-badge,.brand-mark,.hero-logo";const protectedLogo=el.matches(logoSelector)||!!el.closest(logoSelector);const logoRegion=protectedLogo||!!el.querySelector(logoSelector);applied++;
    if(!protectedLogo&&typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
    if(!protectedLogo&&typeof patch.src==="string"){
     const image=el.matches("img")?el:el.querySelector?.("img");
     if(image&&image.getAttribute("src")!==patch.src)image.src=patch.src;
    }
    if(!protectedLogo&&typeof patch.href==="string"&&el.matches("a")&&el.getAttribute("href")!==patch.href)el.href=patch.href;
-   if(!protectedLogo&&typeof patch.hidden==="boolean"&&el.hidden!==patch.hidden)el.hidden=patch.hidden;
+   if(!logoRegion&&typeof patch.hidden==="boolean"&&el.hidden!==patch.hidden)el.hidden=patch.hidden;
    if(typeof patch.animation==="string"){
     const classes=["es-anim-glow","es-anim-pulse","es-anim-flash","es-anim-float"];
     if(classes.some(c=>el.classList.contains(c))||["es-glow","es-pulse","es-flash","es-float"].includes(patch.animation)){
@@ -120,7 +120,7 @@ function applyVisualEdits(edits){
      if(["es-glow","es-pulse","es-flash","es-float"].includes(patch.animation))el.classList.add(patch.animation.replace("es-","es-anim-"));
     }
    }
-   for(const key of allowed){const value=patch.style?.[key];if(typeof value==="string"&&value.length<100&&el.style[key]!==value)el.style[key]=value}
+   for(const key of allowed){if(logoRegion&&(key==="display"||key==="opacity"))continue;const value=patch.style?.[key];if(typeof value==="string"&&value.length<100&&el.style[key]!==value)el.style[key]=value}
   }
   window.__MAXTROIT_VISUAL_EDIT_REPORT={updatedAt:Date.now(),applied,missing,total:Object.keys(current.elements||{}).length};
   for(const [parentSelector,order] of Object.entries(current.orders||{})){
