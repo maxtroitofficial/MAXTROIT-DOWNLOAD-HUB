@@ -191,7 +191,7 @@ function setDesignStudioMode(open){
  panel.hidden=!open;if(preview)preview.hidden=open;if(music)music.hidden=true;if(dock)dock.hidden=open;
  document.body.classList.toggle("design-workspace",open);
  $("#design-studio-tab").setAttribute("aria-pressed",String(open));
- $("#flash-editor-tab").setAttribute("aria-pressed","false");$("#music-admin-tab").setAttribute("aria-pressed","false");
+ $("#flash-editor-tab").setAttribute("aria-pressed","false");$("#fm-admin-tab").setAttribute("aria-pressed","false");
  if(open)loadDesignStudioState();
 }
 async function loadDesignStudioState(){
