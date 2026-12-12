@@ -136,11 +136,11 @@ async function optimizeSiteLogoDataUrl(file){
 }
 /* Main website logo settings — separate from the Flash Screen logo. */
 function setLogoSettingsMode(open){
- const panel=$("#logo-settings-panel"),preview=document.querySelector(".preview-area"),flash=$("#flash-editor-panel"),design=$("#design-studio"),music=$("#music-admin"),social=$("#social-admin"),dock=document.querySelector(".tool-dock");
+ const panel=$("#logo-settings-panel"),preview=document.querySelector(".preview-area"),flash=$("#flash-editor-panel"),design=$("#design-studio"),music=$("#fm-admin"),social=$("#social-admin"),dock=document.querySelector(".tool-dock");
  panel.hidden=!open;if(preview)preview.hidden=open;if(flash)flash.hidden=true;if(design)design.hidden=true;if(music)music.hidden=true;if(social)social.hidden=true;if(dock)dock.hidden=open;
  document.body.classList.toggle("logo-settings-workspace",open);
  $("#logo-settings-tab").setAttribute("aria-pressed",String(open));
- ["flash-editor-tab","design-studio-tab","music-admin-tab","downloads-admin-tab","analytics-admin-tab","social-admin-tab"].forEach(id=>{const el=$("#"+id);if(el)el.setAttribute("aria-pressed","false")});
+ ["flash-editor-tab","design-studio-tab","fm-admin-tab","downloads-admin-tab","analytics-admin-tab","social-admin-tab"].forEach(id=>{const el=$("#"+id);if(el)el.setAttribute("aria-pressed","false")});
  if(open)loadLogoSettings();
 }
 let siteLogoDraft="",siteLogoSavedSize=64,siteLogoFileDraft=null,siteLogoPreviewUrl="";
@@ -187,7 +187,7 @@ $("#site-logo-save").addEventListener("click",async()=>{
 /* Website Templates: built-in templates + sandboxed custom HTML import. */
 let customDesignSource="",customDesignFileName="";
 function setDesignStudioMode(open){
- const panel=$("#design-studio"),preview=document.querySelector(".preview-area"),music=$("#music-admin"),dock=document.querySelector(".tool-dock");
+ const panel=$("#design-studio"),preview=document.querySelector(".preview-area"),music=$("#fm-admin"),dock=document.querySelector(".tool-dock");
  panel.hidden=!open;if(preview)preview.hidden=open;if(music)music.hidden=true;if(dock)dock.hidden=open;
  document.body.classList.toggle("design-workspace",open);
  $("#design-studio-tab").setAttribute("aria-pressed",String(open));
