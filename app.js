@@ -105,7 +105,7 @@ function applyVisualEdits(edits){
   let applied=0,missing=0;
   for(const [selector,patch] of Object.entries(current.elements||{})){
    if(!patch)continue;
-   const el=resolve(selector,patch.__target);if(!el){missing++;continue;}applied++;
+   const el=resolve(selector,patch.__target);if(!el){missing++;continue;}/* Admin Logo Settings are the single source of truth. Ignore stale Website Editor patches targeting logo containers, which otherwise overwrite the live logo on repeated renders/refreshes. */if(el.matches("#brand-mark,#hero-logo-icon,#hero-art-logo,#hero-logo-badge,.brand-mark,.hero-logo")||el.closest("#brand-mark,#hero-logo-icon,#hero-art-logo,#hero-logo-badge,.brand-mark,.hero-logo")){continue;}applied++;
    if(typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
    if(typeof patch.src==="string"){
     const image=el.matches("img")?el:el.querySelector?.("img");
