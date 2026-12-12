@@ -19,3 +19,15 @@ body.fm-radio-open{overflow:hidden}body.fm-radio-open .fm-mini-player{top:390px;
 
 /* Audio playback controls: explicit gesture and full-range volume */
 .fm-featured-play{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:190px;min-height:54px;margin-top:16px;padding:0 25px;border:1px solid #ffffff55;border-radius:999px;background:linear-gradient(135deg,#8b70ff,#6048dc);color:#fff;font-size:14px;font-weight:900;letter-spacing:1.2px;box-shadow:0 9px 28px #08051f88;cursor:pointer}.fm-featured-play span{font-size:17px}.fm-featured-play:active{transform:scale(.97)}.fm-featured-play:focus-visible{outline:3px solid #fff;outline-offset:3px}.fm-player-controls input{width:112px;min-width:90px;height:24px;accent-color:#a99bff;cursor:pointer}.fm-player-controls button{flex:0 0 42px;width:42px;height:42px}@media(max-width:650px){.fm-player-controls input{width:90px;min-width:80px}.fm-player-controls button{flex-basis:38px;width:38px;height:38px}.fm-featured-play{min-width:180px;min-height:52px}}
+
+/* FM Radio launch control: placed in page content, not the header nav */
+.fm-launch-section{width:min(1160px,90%);margin:0 auto 54px}
+.fm-launch-card{width:100%;display:flex;align-items:center;gap:16px;padding:18px 20px;border:1px solid #354366;border-radius:17px;background:linear-gradient(110deg,#121d35 0%,#171c3b 55%,#211b49 100%);color:#f5f7ff;text-align:left;cursor:pointer;box-shadow:0 12px 32px #0003;transition:border-color .18s,transform .18s,box-shadow .18s}
+.fm-launch-card:hover{border-color:#806eff;transform:translateY(-2px);box-shadow:0 16px 38px #0005}
+.fm-launch-icon{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border:1px solid #a99bff55;border-radius:15px;background:linear-gradient(140deg,#6854e8,#4936a8);color:#fff}
+.fm-launch-icon svg{width:29px;height:29px;display:block}
+.fm-launch-copy{display:grid;gap:5px;min-width:0;flex:1}
+.fm-launch-copy strong{font:700 17px 'Space Grotesk',sans-serif;color:#f5f7ff}
+.fm-launch-copy small{font-size:12px;color:#aab8d2}
+.fm-launch-arrow{font-size:25px;color:#b5aaff}
+@media(max-width:650px){.fm-launch-section{margin:0 auto 40px}.fm-launch-card{padding:14px 15px;gap:13px}.fm-launch-icon{width:46px;height:46px;flex-basis:46px}.fm-launch-copy strong{font-size:15px}.fm-launch-copy small{font-size:11px}}
