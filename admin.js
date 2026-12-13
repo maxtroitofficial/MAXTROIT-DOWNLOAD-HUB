@@ -152,7 +152,7 @@ function renderSiteLogoPreview(){
 }
 async function loadLogoSettings(){
  const out=$("#site-logo-status");out.textContent="Logo settings load ho rahi hain…";
- try{const db=hubCloud.db,logoSnap=await db.collection("siteConfig").doc("publicLogo").get(),legacySnap=await db.collection("siteConfig").doc("public").get(),data=logoSnap.exists?(logoSnap.data()||{}):(legacySnap.data()||{});siteLogoDraft=String(data.logo||"");siteLogoSavedSize=Math.max(32,Math.min(120,Number(data.siteLogoSize)||64));siteLogoFileDraft=null;$("#site-logo-size").value=siteLogoSavedSize;renderSiteLogoPreview();out.textContent=siteLogoDraft?"Saved website logo load ho gaya.":"Abhi custom website logo set nahi hai."}
+ try{const db=hubCloud.db,logoSnap=await db.collection("siteConfig").doc("publicLogo").get(),legacySnap=await db.collection("siteConfig").doc("public").get(),current=logoSnap.exists?(logoSnap.data()||{}):{},legacy=legacySnap.exists?(legacySnap.data()||{}):{},data={...legacy,...current,logo:String(current.logo||legacy.logo||""),siteLogoSize:Number(current.siteLogoSize)||Number(legacy.siteLogoSize)||64};siteLogoDraft=String(data.logo||"");siteLogoSavedSize=Math.max(32,Math.min(120,Number(data.siteLogoSize)||64));siteLogoFileDraft=null;$("#site-logo-size").value=siteLogoSavedSize;renderSiteLogoPreview();out.textContent=siteLogoDraft?"Saved website logo load ho gaya.":"Abhi custom website logo set nahi hai."}
  catch(e){out.textContent="Logo settings load failed: "+e.message}
 }
 $("#logo-settings-tab").addEventListener("click",()=>setLogoSettingsMode($("#logo-settings-panel").hidden));
