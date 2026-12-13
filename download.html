@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#070b16">
-<meta name="description" content="Download details from MAXTROIT OFFICIAL.">
-<title>Download · MAXTROIT OFFICIAL</title><link rel="stylesheet" href="styles.css">
+<meta name="description" content="View download information, details and trusted external download links on MY DOWNLOAD HUB."><meta name="robots" content="index,follow"><meta property="og:type" content="website"><meta property="og:site_name" content="MY DOWNLOAD HUB"><meta property="og:title" content="Download details | MY DOWNLOAD HUB"><meta property="og:description" content="View download information and details on MY DOWNLOAD HUB."><link rel="canonical" href="https://d-hub.web.app/download.html">
+<title>Download details | MY DOWNLOAD HUB</title><link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></head>
 <body>
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark" style="visibility:hidden">M</span><span>MAXTROIT <b>OFFICIAL</b></span></a><a class="admin-link" href="./index.html?return=downloads&amp;v=20261119#collection">← All downloads</a></header>
@@ -20,4 +20,29 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script><script src="firebase.js"></script><script src="analytics.js?v=4"></script><script src="download.js?v=show-ready-heading-no-social-1"></script>
+<script>
+(function(){
+ const title=document.getElementById("title"),description=document.getElementById("description");
+ function meta(key,value,property){
+  let el=document.querySelector('meta['+(property?'property':'name')+'="'+key+'"]');
+  if(!el){el=document.createElement("meta");el.setAttribute(property?"property":"name",key);document.head.appendChild(el)}
+  el.content=value;
+ }
+ function update(){
+  const name=(title.textContent||"").trim();
+  if(!name||name==="Loading download…"||name==="Download unavailable")return;
+  const summary=(description.textContent||"").trim().slice(0,300)||("View "+name+" download information on MY DOWNLOAD HUB.");
+  const fullTitle=name+" | MY DOWNLOAD HUB";
+  document.title=fullTitle;
+  meta("description",summary,false);meta("og:title",fullTitle,true);meta("og:description",summary,true);
+  const canonical=document.querySelector('link[rel="canonical"]');
+  const url=new URL(location.href);url.hash="";
+  if(canonical)canonical.href=url.href;
+  meta("og:url",url.href,true);
+ }
+ new MutationObserver(update).observe(title,{childList:true,subtree:true,characterData:true});
+ new MutationObserver(update).observe(description,{childList:true,subtree:true,characterData:true});
+ update();
+})();
+</script>
 </body></html>
