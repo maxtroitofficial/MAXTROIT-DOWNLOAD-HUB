@@ -35,6 +35,6 @@ assert.match(app,/doc\("public"\)\.get\(\),hubCloud\.db\.collection\("siteConfig
 assert.match(app,/logoRemoved===true/);
 assert.match(app,/logoReadOk\?logo:\(cachedTheme\.logo\|\|""\)/);
 assert.match(admin,/logoRemoved:!finalLogo/);
-assert.match(html,/data-cached-brand-logo/);
+assert.match(html,/cachedBrandLogo/);
 assert.match(css,/html:not\(\[data-cached-brand-logo="true"\]\) body\[data-brand-logo-pending="true"\]/);
 console.log("MAXTROIT visual-only editor invariants: PASS");
