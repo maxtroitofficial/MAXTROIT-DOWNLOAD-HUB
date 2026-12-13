@@ -28,4 +28,12 @@ assert.match(css,/@media\(max-width:650px\)/);
 const visualEditor=html.slice(html.indexOf('<section id="flash-editor-panel"'),html.indexOf('<section id="fm-admin"'));
 assert.doesNotMatch(visualEditor,/<textarea|type="url"|id="el-text"/);
 assert.doesNotMatch(html,/id="dashboard|id="downloads-manager|id="appearance-settings/);
+
+// Public logo must survive refresh hydration and distinguish a deliberate removal from a missing field.
+assert.match(app,/Promise\.allSettled\(\[hubCloud\.db\.collection\("siteConfig"\)\.doc\("public"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("publicLogo"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("visualEditor"\)\.get\(\)\)\]/);
+assert.match(app,/logoRemoved===true/);
+assert.match(app,/logoReadOk\?logo:\(cachedTheme\.logo\|\|""\)/);
+assert.match(admin,/logoRemoved:!finalLogo/);
+assert.match(html,/data-cached-brand-logo/);
+assert.match(css,/html:not\(\[data-cached-brand-logo="true"\]\) body\[data-brand-logo-pending="true"\]/);
 console.log("MAXTROIT visual-only editor invariants: PASS");
