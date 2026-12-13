@@ -30,7 +30,8 @@ assert.doesNotMatch(visualEditor,/<textarea|type="url"|id="el-text"/);
 assert.doesNotMatch(html,/id="dashboard|id="downloads-manager|id="appearance-settings/);
 
 // Public logo must survive refresh hydration and distinguish a deliberate removal from a missing field.
-assert.match(app,/Promise\.allSettled\(\[hubCloud\.db\.collection\("siteConfig"\)\.doc\("public"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("publicLogo"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("visualEditor"\)\.get\(\)\)\]/);
+assert.match(app,/const \[publicResult,logoResult,visualResult\]=await Promise\.allSettled\(/);
+assert.match(app,/doc\("public"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("publicLogo"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("visualEditor"\)\.get\(\)/);
 assert.match(app,/logoRemoved===true/);
 assert.match(app,/logoReadOk\?logo:\(cachedTheme\.logo\|\|""\)/);
 assert.match(admin,/logoRemoved:!finalLogo/);
