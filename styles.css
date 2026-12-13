@@ -1359,6 +1359,12 @@ html[data-social-animation] .footer-social-links a:nth-child(3n){animation-delay
 }
 
 
+/* Stable public hero logo: editor artwork/animation rules must never hide the actual uploaded brand mark. */
+#hero-logo-badge{display:flex!important;visibility:visible!important;opacity:1!important}
+#hero-logo-icon{display:flex!important;visibility:visible!important;opacity:1!important}
+#hero-logo-icon img{display:block!important;visibility:visible!important;opacity:1!important;max-width:100%!important;max-height:100%!important}
+#hero-logo-badge[hidden],#hero-logo-icon[hidden]{display:flex!important}
+
 /* Public User Panel: keep the complete hero logo block centered on the live page. */
 .hero-copy > .hero-kicker-row,
 .hero-kicker-row{
