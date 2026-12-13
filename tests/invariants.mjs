@@ -4,6 +4,7 @@ const admin=fs.readFileSync("admin.js","utf8");
 const app=fs.readFileSync("app.js","utf8");
 const html=fs.readFileSync("admin.html","utf8");
 const css=fs.readFileSync("admin.css","utf8");
+const publicHtml=fs.readFileSync("index.html","utf8");
 assert.match(html,/id="login-form"/);
 assert.match(admin,/signInWithEmailAndPassword/);
 assert.match(admin,/authOk/);
@@ -35,6 +36,6 @@ assert.match(app,/doc\("public"\)\.get\(\),hubCloud\.db\.collection\("siteConfig
 assert.match(app,/logoRemoved===true/);
 assert.match(app,/logoReadOk\?logo:\(cachedTheme\.logo\|\|""\)/);
 assert.match(admin,/logoRemoved:!finalLogo/);
-assert.match(html,/cachedBrandLogo/);
+assert.match(publicHtml,/cachedBrandLogo/);
 assert.match(css,/html:not\(\[data-cached-brand-logo="true"\]\) body\[data-brand-logo-pending="true"\]/);
 console.log("MAXTROIT visual-only editor invariants: PASS");
