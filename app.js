@@ -120,7 +120,7 @@ function applyVisualEdits(edits){
      if(["es-glow","es-pulse","es-flash","es-float"].includes(patch.animation))el.classList.add(patch.animation.replace("es-","es-anim-"));
     }
    }
-   for(const key of allowed){if(logoRegion&&(key==="display"||key==="opacity"))continue;const value=patch.style?.[key];if(typeof value==="string"&&value.length<100&&el.style[key]!==value)el.style[key]=value}
+   for(const key of allowed){if(logoRegion&&["display","opacity","transform","clipPath","position","zIndex","filter","overflow"].includes(key))continue;const value=patch.style?.[key];if(typeof value==="string"&&value.length<100&&el.style[key]!==value)el.style[key]=value}
   }
   window.__MAXTROIT_VISUAL_EDIT_REPORT={updatedAt:Date.now(),applied,missing,total:Object.keys(current.elements||{}).length};
   for(const [parentSelector,order] of Object.entries(current.orders||{})){
