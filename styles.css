@@ -1173,9 +1173,9 @@ html[data-hub-animations="on"][data-anim-background="on"] body:not(.admin-body) 
 html[data-startup-disabled="true"] .site-startup{display:none!important;visibility:hidden!important}
 
 /* Prevent the hard-coded initial-letter placeholder from flashing before the saved logo is hydrated. */
-body[data-brand-logo-pending="true"] #brand-mark,
-body[data-brand-logo-pending="true"] #hero-logo-icon,
-body[data-brand-logo-pending="true"] #hero-art-logo{visibility:hidden}
+html:not([data-cached-brand-logo="true"]) body[data-brand-logo-pending="true"] #brand-mark,
+html:not([data-cached-brand-logo="true"]) body[data-brand-logo-pending="true"] #hero-logo-icon,
+html:not([data-cached-brand-logo="true"]) body[data-brand-logo-pending="true"] #hero-art-logo{visibility:hidden}
 
 /* First-paint logo continuity: cached image is applied via <html> CSS before body parsing. */
 html[data-cached-brand-logo="true"] #brand-mark,
