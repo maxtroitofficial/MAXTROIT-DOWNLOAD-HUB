@@ -53,7 +53,7 @@ function previewEmbedUrl(raw){try{const u=new URL(raw);if(u.protocol!=="https:")
  await applyBrandLogo();
  try{
   const item=await findItem();
-  if(!item||!item.url) throw new Error("This download is unavailable.");
+  if(!item||!item.url){location.replace("./index.html#collection");return;}
   const parsed=new URL(item.url);
   if(!["http:","https:"].includes(parsed.protocol)) throw new Error("Invalid download link.");
   title.textContent=item.title||"Download";
