@@ -173,10 +173,10 @@ $("#site-logo-save").addEventListener("click",async()=>{
   const ref=hubCloud.db.collection("siteConfig").doc("publicLogo"),size=Math.max(32,Math.min(120,Number($("#site-logo-size").value)||64));
   let finalLogo=siteLogoDraft;
   if(siteLogoFileDraft)finalLogo=await optimizeSiteLogoDataUrl(siteLogoFileDraft);
-  await ref.set({logo:finalLogo,siteLogoSize:size,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await ref.set({logo:finalLogo,logoRemoved:!finalLogo,siteLogoSize:size,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   const check=await ref.get(),saved=check.data()||{};
-  if(String(saved.logo||"")!==finalLogo||Number(saved.siteLogoSize)!==size)throw Error("Save verify nahi hua");
-  siteLogoDraft=finalLogo;siteLogoFileDraft=null;siteLogoSavedSize=size;
+  if(String(saved.logo||"")!==finalLogo||saved.logoRemoved!==!finalLogo||Number(saved.siteLogoSize)!==size)throw Error("Save verify nahi hua");
+  siteLogoDraft=finalLogo;siteLogoFileDraft=null;siteLogoSavedSize=size;try{const cached=JSON.parse(localStorage.getItem("maxTroitStartupTheme")||"{}");localStorage.setItem("maxTroitStartupTheme",JSON.stringify({...cached,logo:finalLogo}))}catch(cacheError){}
   if(siteLogoPreviewUrl){URL.revokeObjectURL(siteLogoPreviewUrl);siteLogoPreviewUrl=""}
   renderSiteLogoPreview();out.textContent="Website logo save, upload aur verify ho gaya. Public website par apply ho gaya.";
   if(frame?.contentWindow)frame.contentWindow.location.reload();
