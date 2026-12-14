@@ -10,7 +10,7 @@
   "theme_color": "#070b16",
   "icons": [
     {
-      "src": "/pwa-icon.svg",
+      "src": "/pwa-icon.svg?v=max-troit-20261214",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
