@@ -372,6 +372,8 @@ $("#flash-logo-remove")?.addEventListener("click",async()=>{
 });
 $("#flash-logo-open-editor")?.addEventListener("click",()=>$("#flash-editor-tab")?.click());
 
+})();
+
 /* Admin SEO settings — stored in the existing public siteConfig document. */
 (function(){
  const $=s=>document.querySelector(s),panel=$("#seo-settings-panel"),tab=$("#seo-settings-tab");
