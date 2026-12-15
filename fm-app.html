@@ -124,7 +124,7 @@ html,body{background:#080d1b}
 <div class="fm-player-controls"><button id="fm-play-toggle" type="button" aria-label="Play station">▶</button><button id="fm-stop" class="fm-stop" type="button" aria-label="Stop station">■</button><input id="fm-volume" type="range" min="0" max="100" value="100" aria-label="Radio volume"></div>
 <audio id="fm-audio" preload="none"></audio>
 </aside>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<!-- Standalone Android APK uses native Media3 for HLS; omit browser HLS.js to reduce WebView memory. -->
 <script src="fm.js"></script>
 </body>
 </html>
