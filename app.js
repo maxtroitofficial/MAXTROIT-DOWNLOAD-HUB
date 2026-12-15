@@ -94,6 +94,9 @@ function applyVisualEdits(edits){
   for(const [attr,value] of Object.entries(attrs)){if(!value)continue;const candidates=[...document.querySelectorAll("["+attr+"]")].filter(node=>node.getAttribute(attr)===value&&(!meta.tag||node.tagName.toLowerCase()===meta.tag));if(candidates.length===1)return candidates[0];if(candidates.length>1&&meta.classes?.length){const match=candidates.find(node=>meta.classes.every(c=>node.classList.contains(c)));if(match)return match}}
   if(meta.id){el=document.getElementById(meta.id);if(el&&(!meta.tag||el.tagName.toLowerCase()===meta.tag))return el}
   if(meta.tag&&Array.isArray(meta.classes)&&meta.classes.length){const candidates=[...document.querySelectorAll(meta.tag)].filter(node=>meta.classes.some(c=>node.classList.contains(c)));if(candidates.length===1)return candidates[0];if(candidates.length>1&&meta.text){const match=candidates.find(node=>node.children.length===0&&String(node.textContent||"").trim().slice(0,100)===meta.text);if(match)return match}}
+  // Last-resort stable match: if the public page rebuilt an element with different classes,
+  // use its original leaf text only when that text identifies exactly one element of the same tag.
+  if(meta.tag&&meta.text){const matches=[...document.querySelectorAll(meta.tag)].filter(node=>node.children.length===0&&String(node.textContent||"").trim().slice(0,100)===meta.text);if(matches.length===1)return matches[0]}
   if(selector===" #hero-art-logo"||String(selector).includes("hero-art-logo"))return document.getElementById("hero-art-logo");
   if(String(selector).includes("hero-logo-icon"))return document.getElementById("hero-logo-icon");
   return null;
