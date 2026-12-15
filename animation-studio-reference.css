@@ -1,0 +1,50 @@
+/* Animation Studio — reference-matched mobile-first workspace */
+#seasonal-effects-panel{background:#080d16;color:#e8eefb}
+#seasonal-effects-panel .as-shell{max-width:1500px;background:#0b111c;border:1px solid #263449;border-radius:20px;box-shadow:0 24px 80px #0008}
+#seasonal-effects-panel .as-head{padding-bottom:12px;border-bottom:1px solid #253247}
+#seasonal-effects-panel .as-kicker{color:#8e9fbd}
+#seasonal-effects-panel .as-head h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.7px}
+#seasonal-effects-panel .as-actions button{background:#151f30;border-color:#2d3b53}
+#seasonal-effects-panel .as-actions #as-publish,#seasonal-effects-panel .as-actions .primary{background:linear-gradient(135deg,#6558f5,#8b5cf6);border-color:#9c91ff}
+#seasonal-effects-panel .as-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#seasonal-effects-panel .as-stat{background:linear-gradient(145deg,#131e30,#0e1725);border-color:#27364c;border-radius:13px}
+#seasonal-effects-panel .as-stat b{font-size:clamp(18px,2vw,25px)}
+#seasonal-effects-panel .as-layout{grid-template-columns:minmax(0,1.55fr) minmax(270px,.72fr);gap:12px}
+#seasonal-effects-panel .as-card{background:#0e1725;border-color:#28374d;border-radius:15px}
+#seasonal-effects-panel .as-card h3{font-size:14px;letter-spacing:.15px}
+#seasonal-effects-panel .as-preview{min-height:clamp(280px,35vw,470px);border:1px solid #34445d;border-radius:12px;background:radial-gradient(ellipse at 50% 20%,#26364e 0,#111c2c 46%,#090f19 100%)}
+#seasonal-effects-panel .as-devicebar{position:sticky;top:0;z-index:4;padding:5px 0;background:#0e1725}
+#seasonal-effects-panel .as-devicebar button[aria-pressed=true],#seasonal-effects-panel [data-as-tab][aria-pressed=true]{background:#635bff;border-color:#9188ff}
+#seasonal-effects-panel .as-fields input,#seasonal-effects-panel .as-fields select,#seasonal-effects-panel .as-fields textarea{background:#080f1b;border-color:#34445c;color:#f4f7ff}
+#seasonal-effects-panel .as-position button{background:#121e30;border-color:#34445c}
+#seasonal-effects-panel .as-item{background:#0a1321;border-color:#2b3a50}
+#seasonal-effects-panel #as-timeline{background:#080f1a!important;border-color:#2b3a50!important;min-height:170px}
+#seasonal-effects-panel #as-editor-view>.as-row{position:sticky;top:0;z-index:5;padding:8px 0;background:#0e1725}
+#seasonal-effects-panel #as-editor-view .as-note{padding:9px 11px;border:1px solid #27364b;border-radius:9px;background:#0a1320}
+#seasonal-effects-panel .as-status{padding:8px 10px;border-radius:9px;background:#111d2e}
+#seasonal-effects-panel .as-category-rail{display:flex;gap:7px;overflow-x:auto;padding:10px 1px 13px;scrollbar-width:thin;overscroll-behavior-x:contain}
+#seasonal-effects-panel .as-category-rail button{white-space:nowrap;flex:0 0 auto;padding:8px 11px;min-height:34px;border-radius:99px;background:#121d2d;border:1px solid #2c3b52;color:#bdc9dc;font-size:11px}
+#seasonal-effects-panel .as-category-rail button[aria-pressed=true]{background:#332c72;border-color:#7d72f8;color:#fff}
+#seasonal-effects-panel .as-workspace-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#8294b2;margin:5px 0 2px}
+@media(max-width:760px){
+ #seasonal-effects-panel .as-shell{padding:10px 9px;border:0;border-radius:0}
+ #seasonal-effects-panel .as-head{position:sticky;top:0;z-index:20;background:#0b111cf2;backdrop-filter:blur(16px)}
+ #seasonal-effects-panel .as-head .as-actions{display:grid;grid-template-columns:1fr 1fr}
+ #seasonal-effects-panel .as-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #seasonal-effects-panel .as-layout{display:flex;flex-direction:column}
+ #seasonal-effects-panel .as-layout>.as-card{width:100%;box-sizing:border-box}
+ #seasonal-effects-panel .as-layout>.as-card:first-child{order:0}
+ #seasonal-effects-panel .as-layout>.as-card:last-child{order:1}
+ #seasonal-effects-panel .as-preview{min-height:38vh;max-height:430px}
+ #seasonal-effects-panel .as-devicebar{flex-wrap:nowrap;overflow-x:auto}
+ #seasonal-effects-panel .as-devicebar button{flex:1 0 auto}
+ #seasonal-effects-panel #as-editor-view>.as-row{overflow-x:auto;flex-wrap:nowrap}
+ #seasonal-effects-panel #as-editor-view>.as-row button{flex:0 0 auto}
+ #seasonal-effects-panel #as-timeline{overflow-x:auto!important}
+ #seasonal-effects-panel .as-list{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+ #seasonal-effects-panel .as-fields{grid-template-columns:1fr}
+ #seasonal-effects-panel .as-wide{grid-column:auto}
+ #seasonal-effects-panel .as-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
