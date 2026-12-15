@@ -7,9 +7,14 @@ async function applyBrandLogo(){
  const showFallback=()=>{mark.textContent="M";mark.style.visibility="visible";};
  if(!window.hubCloud?.ready){showFallback();return;}
  try{
-  const snap=await hubCloud.db.collection("siteConfig").doc("public").get();
-  const logo=snap.exists?String(snap.data()?.logo||""):"";
-  if(!/^https:\/\/|^data:image\//i.test(logo)){showFallback();return;}
+  const [publicSnap,logoSnap]=await Promise.all([
+   hubCloud.db.collection("siteConfig").doc("public").get(),
+   hubCloud.db.collection("siteConfig").doc("publicLogo").get()
+  ]);
+  const publicData=publicSnap.exists?publicSnap.data()||{}:{};
+  const logoData=logoSnap.exists?logoSnap.data()||{}:{};
+  const logo=String(Object.prototype.hasOwnProperty.call(logoData,"logo")?logoData.logo:(publicData.logo||""));
+  if(!/^(https:\/\/|data:image\/)/i.test(logo)){showFallback();return;}
   const img=new Image();
   img.alt="MAXTROIT OFFICIAL";
   img.onload=()=>{mark.replaceChildren(img);mark.style.visibility="visible";};
@@ -74,7 +79,7 @@ function previewEmbedUrl(raw){try{const u=new URL(raw);if(u.protocol!=="https:")
 async function showViewDetailsGate(finalUrl,item={}){
  const host=document.createElement("section");host.id="view-details-unlock";host.className="view-details-unlock";
  const style=document.createElement("style");
- style.textContent='.view-details-unlock{margin:28px 0 18px;padding:22px;border:1px solid rgba(177,115,255,.32);border-radius:20px;background:linear-gradient(145deg,rgba(40,24,75,.72),rgba(13,18,38,.94));box-shadow:0 16px 45px rgba(0,0,0,.22);text-align:center}.vdu-shield{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:18px;background:rgba(34,197,94,.14);color:#4ade80;font-size:28px}.view-details-unlock h2{margin:0 0 8px;font-size:1.35rem}.view-details-unlock p{margin:8px 0;color:var(--muted,#aab2ca);line-height:1.6}.vdg-timer{font-size:clamp(2rem,8vw,3rem);font-weight:800;letter-spacing:.04em;margin:16px 0;color:var(--text,#fff)}.vdu-actions{display:grid;grid-template-columns:1fr;gap:11px;margin:20px 0}.vdu-step{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:12px 15px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.045);color:#fff;text-decoration:none;text-align:left;font-weight:750}.vdu-icon{display:inline-grid;place-items:center;min-width:25px;width:25px;font-size:20px}.vdu-step:after{content:"↗";font-size:18px;color:#c4b5fd}.vdu-step.is-done{border-color:rgba(34,197,94,.65);background:rgba(34,197,94,.1)}.vdu-step.is-done:after{content:"✓";color:#4ade80;font-size:21px}.vdu-progress{height:9px;margin:10px 0 6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.vdu-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .2s}.vdu-count{font-size:.9rem;font-weight:750;color:#fff!important}.vdg-main-button{display:block;width:100%;min-height:58px;margin-top:14px;padding:16px 22px;border:0;border-radius:14px;background:linear-gradient(100deg,#16a34a,#22c55e);color:#fff;font-size:1.08rem;font-weight:800;text-align:center;cursor:pointer;text-decoration:none}.vdg-main-button:disabled{opacity:.45;cursor:not-allowed}.vdg-note{font-size:.82rem!important}@media(min-width:560px){.vdu-actions{grid-template-columns:1fr 1fr}.vdu-step{min-height:66px}}';
+ style.textContent='.view-details-unlock{margin:28px 0 18px;padding:22px;border:1px solid rgba(177,115,255,.32);border-radius:20px;background:linear-gradient(145deg,rgba(40,24,75,.72),rgba(13,18,38,.94));box-shadow:0 16px 45px rgba(0,0,0,.22);text-align:center}.vdu-shield{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:18px;background:rgba(34,197,94,.14);color:#4ade80;font-size:28px}.view-details-unlock h2{margin:0 0 8px;font-size:1.35rem}.view-details-unlock p{margin:8px 0;color:var(--muted,#aab2ca);line-height:1.6}.vdg-timer{font-size:clamp(2rem,8vw,3rem);font-weight:800;letter-spacing:.04em;margin:16px 0;color:var(--text,#fff)}.vdu-actions{display:grid;grid-template-columns:1fr;gap:11px;margin:20px 0}.vdu-step{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:12px 15px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.045);color:#fff;text-decoration:none;text-align:left;font-weight:750}.vdu-icon{display:inline-grid;place-items:center;min-width:25px;width:25px;font-size:20px}.vdu-step:after{content:"↗";font-size:18px;color:#c4b5fd}.vdu-step.is-done{border-color:rgba(34,197,94,.65);background:rgba(34,197,94,.1)}.vdu-step.is-done:after{content:"✓";color:#4ade80;font-size:21px}.vdu-step-status{margin-left:auto;color:#c4b5fd;font-size:18px;font-weight:800}.vdu-step.is-checking .vdu-step-status{font-size:0;width:18px;height:18px;border:2px solid rgba(255,255,255,.25);border-top-color:#a78bfa;border-radius:50%;animation:vdu-spin .7s linear infinite}.vdu-step.is-checking{border-color:rgba(167,139,250,.7)}@keyframes vdu-spin{to{transform:rotate(360deg)}}.vdu-progress{height:9px;margin:10px 0 6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.vdu-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .2s}.vdu-count{font-size:.9rem;font-weight:750;color:#fff!important}.vdg-main-button{display:block;width:100%;min-height:58px;margin-top:14px;padding:16px 22px;border:0;border-radius:14px;background:linear-gradient(100deg,#16a34a,#22c55e);color:#fff;font-size:1.08rem;font-weight:800;text-align:center;cursor:pointer;text-decoration:none}.vdg-main-button:disabled{opacity:.45;cursor:not-allowed}.vdg-note{font-size:.82rem!important}@media(min-width:560px){.vdu-actions{grid-template-columns:1fr 1fr}.vdu-step{min-height:66px}}';
  document.head.appendChild(style);
  const shield=document.createElement("div");shield.className="vdu-shield";shield.textContent="✓";shield.setAttribute("aria-hidden","true");
  const heading=document.createElement("h2");heading.textContent="Complete Steps to Unlock";
@@ -95,11 +100,37 @@ async function showViewDetailsGate(finalUrl,item={}){
  const destinationUrl=(()=>{try{const raw=String(config.destinationUrl||"").trim();if(!raw)return "";const u=new URL(raw);return u.protocol==="https:"?u.href:""}catch(e){return ""}})();
  const showSteps=()=>{
   timer.hidden=true;action.hidden=true;message.textContent="Tap each social button to complete its step.";tasksHost.hidden=false;tasksHost.replaceChildren();count.hidden=false;progress.hidden=false;
-  const completed=new Set();
+  const completed=new Set(),pending=new Map();
+  let leftForSocial=false,returnCheckTimer=null;
+  const showChecking=button=>{
+   button.classList.add("is-checking");button.setAttribute("aria-busy","true");
+   const status=button.querySelector(".vdu-step-status");if(status)status.textContent="Checking…";
+  };
+  const finishPending=()=>{
+   if(!leftForSocial||document.visibilityState==="hidden"||pending.size===0)return;
+   leftForSocial=false;
+   if(returnCheckTimer)clearTimeout(returnCheckTimer);
+   returnCheckTimer=setTimeout(()=>{
+    for(const [index,button] of pending){
+     completed.add(index);button.classList.remove("is-checking");button.classList.add("is-done");
+     button.removeAttribute("aria-busy");button.setAttribute("aria-label",socialButtonLabel(tasks[index])+" completed");
+     const status=button.querySelector(".vdu-step-status");if(status)status.textContent="✓";
+    }
+    pending.clear();message.textContent="Returned successfully. Step status updated.";updateProgress();
+   },750);
+  };
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){leftForSocial=true;if(returnCheckTimer)clearTimeout(returnCheckTimer)}else finishPending()});
+  window.addEventListener("focus",finishPending);
+  window.addEventListener("pageshow",finishPending);
   tasks.forEach((task,index)=>{
    const button=document.createElement("a");button.className="vdu-step";button.href=task.url;button.target="_blank";button.rel="noopener noreferrer";
-   const label=socialButtonLabel(task);const icon=document.createElement("span");icon.className="vdu-icon";icon.innerHTML=actionIcon(task);const text=document.createElement("span");text.textContent=label;button.append(icon,text);
-   button.addEventListener("click",()=>{completed.add(index);button.classList.add("is-done");button.setAttribute("aria-label",label+" completed");updateProgress()});
+   const label=socialButtonLabel(task);const icon=document.createElement("span");icon.className="vdu-icon";icon.innerHTML=actionIcon(task);const text=document.createElement("span");text.textContent=label;const status=document.createElement("span");status.className="vdu-step-status";status.textContent="↗";button.append(icon,text,status);
+   button.addEventListener("click",()=>{
+    if(completed.has(index)||pending.has(index))return;
+    pending.set(index,button);showChecking(button);
+    message.textContent="Social app kholkar wapas aao. Wapas aane par step check hoga.";
+    // The click only opens the destination; completion is recorded after the visitor returns.
+   });
    tasksHost.append(button);
   });
   function updateProgress(){
