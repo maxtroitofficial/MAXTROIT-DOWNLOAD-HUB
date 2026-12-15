@@ -125,3 +125,56 @@
  #seasonal-effects-panel .as-wide{grid-column:1/-1}
  #seasonal-effects-panel .as-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+
+/* Reference-inspired phone workspace: preview + compact tools + timeline in one view. */
+@media(max-width:600px){
+ #seasonal-effects-panel .as-shell{display:flex;flex-direction:column;gap:6px;max-width:none;height:auto;max-height:none;overflow:visible;padding:7px;background:#090e18}
+ #seasonal-effects-panel .as-head{position:relative;top:auto;display:flex;align-items:center;padding:4px 0 6px;gap:6px}
+ #seasonal-effects-panel .as-head h2{font-size:17px;margin:0}
+ #seasonal-effects-panel .as-kicker,#seasonal-effects-panel .as-head p{display:none}
+ #seasonal-effects-panel .as-head .as-actions{display:flex;width:auto;margin-left:auto}
+ #seasonal-effects-panel .as-head .as-actions button{min-height:30px;padding:5px 8px;font-size:10px}
+ #seasonal-effects-panel .as-stats{display:flex;gap:5px;margin:0;order:1}
+ #seasonal-effects-panel .as-stat{flex:1;padding:5px 6px;border-radius:8px}
+ #seasonal-effects-panel .as-stat b{font-size:13px}
+ #seasonal-effects-panel .as-stat span{font-size:8px}
+ #seasonal-effects-panel .as-layout{display:contents}
+ #seasonal-effects-panel .as-layout>.as-card:first-child{order:2;padding:7px;border-radius:11px}
+ #seasonal-effects-panel .as-layout>.as-card:first-child>h3{font-size:12px;margin:0 0 5px}
+ #seasonal-effects-panel .as-preview{min-height:clamp(150px,27vh,205px);max-height:205px;border-radius:8px}
+ #seasonal-effects-panel .as-devicebar{display:flex;gap:4px;margin:5px 0}
+ #seasonal-effects-panel .as-devicebar button{flex:1;min-height:28px;padding:4px;font-size:9px}
+ #seasonal-effects-panel .as-tools{display:flex;gap:4px;margin:5px 0}
+ #seasonal-effects-panel .as-tools button{flex:1;min-height:29px;padding:4px;font-size:9px}
+ #seasonal-effects-panel .as-layout>.as-card:first-child>.as-row{margin:5px 0!important;font-size:9px}
+ #seasonal-effects-panel .as-layout>.as-card:first-child>.as-fields{display:none}
+ #seasonal-effects-panel .as-layout>.as-card:first-child>.as-simple-details{margin:5px 0}
+ #seasonal-effects-panel .as-layout>.as-card:first-child>.as-simple-details>summary{padding:7px 9px;font-size:10px}
+ #seasonal-effects-panel .as-layout>.as-card:first-child>.as-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px!important}
+ #seasonal-effects-panel .as-layout>.as-card:first-child>.as-actions button{min-height:32px;padding:5px 3px;font-size:9px}
+ #seasonal-effects-panel .as-layout>.as-card:last-child{order:5;padding:6px}
+ #seasonal-effects-panel .as-layout>.as-card:last-child>h3,
+ #seasonal-effects-panel .as-layout>.as-card:last-child>.as-position,
+ #seasonal-effects-panel .as-layout>.as-card:last-child>.as-fields,
+ #seasonal-effects-panel .as-layout>.as-card:last-child>.as-note{display:none}
+ #seasonal-effects-panel .as-layout>.as-card:last-child>.as-simple-details{margin:3px 0}
+ #seasonal-effects-panel .as-layout>.as-card:last-child>.as-simple-details>summary{padding:7px 9px;font-size:10px}
+ #seasonal-effects-panel .as-layout>.as-card:last-child>.as-simple-details input{font-size:11px}
+ #seasonal-effects-panel .as-shell> .as-card{order:3;margin:0!important;padding:7px;border-radius:10px}
+ #seasonal-effects-panel .as-shell> .as-card>.as-head{padding:0}
+ #seasonal-effects-panel .as-shell> .as-card>.as-head h3{font-size:12px;margin:0}
+ #seasonal-effects-panel .as-shell> .as-card>.as-head .as-actions{display:none}
+ #seasonal-effects-panel .as-shell> .as-card>[data-as-tab]{display:none}
+ #seasonal-effects-panel .as-shell> .as-card>#as-editor-view{display:block!important}
+ #seasonal-effects-panel .as-shell> .as-card>#as-editor-view>.as-fields{display:none}
+ #seasonal-effects-panel .as-shell> .as-card>#as-editor-view>h3{font-size:11px;margin:5px 0}
+ #seasonal-effects-panel .as-shell> .as-card>#as-editor-view>.as-row{display:flex;flex-wrap:nowrap;gap:4px;margin:4px 0!important;overflow:visible}
+ #seasonal-effects-panel .as-shell> .as-card>#as-editor-view>.as-row button{flex:1;min-width:0;min-height:29px;padding:4px 2px;font-size:9px}
+ #seasonal-effects-panel #as-timeline{max-height:125px;overflow:auto!important;padding:4px;margin-top:4px!important}
+ #seasonal-effects-panel #as-timeline .as-row{width:100%;min-width:0;flex-wrap:wrap}
+ #seasonal-effects-panel .as-shell> .as-card>#as-catalog-view,
+ #seasonal-effects-panel .as-shell> .as-card>#as-placement-view,
+ #seasonal-effects-panel .as-shell> .as-card>#as-triggers-view{display:none!important}
+ #seasonal-effects-panel .as-status{font-size:10px;min-height:15px;margin:3px 0;padding:4px 6px}
+}
