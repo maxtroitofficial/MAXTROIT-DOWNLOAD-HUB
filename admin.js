@@ -370,4 +370,57 @@ $("#flash-logo-remove")?.addEventListener("click",async()=>{
  finally{button.disabled=false}
 });
 $("#flash-logo-open-editor")?.addEventListener("click",()=>$("#flash-editor-tab")?.click());
+
+/* Admin SEO settings — stored in the existing public siteConfig document. */
+(function(){
+ const $=s=>document.querySelector(s),panel=$("#seo-settings-panel"),tab=$("#seo-settings-tab");
+ if(!panel||!tab)return;
+ const preview=document.querySelector(".preview-area"),dock=document.querySelector(".tool-dock");
+ function closeSeo(){panel.hidden=true;if(preview)preview.hidden=false;if(dock)dock.hidden=false;document.body.classList.remove("seo-settings-workspace");tab.setAttribute("aria-pressed","false")}
+ async function loadSeo(){
+  const out=$("#seo-settings-status");out.textContent="SEO settings load ho rahi hain…";
+  try{
+   const snap=await hubCloud.db.collection("siteConfig").doc("public").get(),d=snap.data()||{};
+   $("#seo-title-input").value=String(d.seoTitle||"MAXTROIT OFFICIAL | Apps, Games & Downloads");
+   $("#seo-description-input").value=String(d.seoDescription||"MAXTROIT OFFICIAL is your destination for apps, games, downloads, tools and digital resources.");
+   $("#seo-char-count").textContent=$("#seo-description-input").value.length+" / 160";
+   out.textContent="Saved SEO settings load ho gayi hain.";
+  }catch(e){out.textContent="SEO settings load failed: "+(e.code?e.code+" — ":"")+(e.message||e)}
+ }
+ tab.addEventListener("click",()=>{
+  const open=panel.hidden;
+  if(!open){closeSeo();return}
+  panel.hidden=false;if(preview)preview.hidden=true;
+  ["logo-settings-panel","#flash-editor-panel","#design-studio","#fm-admin","#social-admin"].forEach(s=>{const el=$(s);if(el)el.hidden=true});
+  if(dock)dock.hidden=true;
+  document.body.classList.add("seo-settings-workspace");
+  tab.setAttribute("aria-pressed","true");
+  ["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab"].forEach(id=>{const el=$("#"+id);if(el)el.setAttribute("aria-pressed","false")});
+  loadSeo();
+ });
+ ["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab","open-advanced-builder"].forEach(id=>{
+  $("#"+id)?.addEventListener("click",()=>{if(!panel.hidden)closeSeo()},true);
+ });
+ $("#seo-description-input").addEventListener("input",e=>$("#seo-char-count").textContent=e.target.value.length+" / 160");
+ $("#seo-settings-reload").addEventListener("click",loadSeo);
+ $("#seo-settings-save").addEventListener("click",async()=>{
+  const button=$("#seo-settings-save"),out=$("#seo-settings-status");
+  if(!window.hubCloud?.ready||!hubCloud.auth||!hubCloud.db){out.textContent="Firebase service ready nahi hai. Refresh karke dobara try karein.";return}
+  if(!authOk(hubCloud.auth.currentUser)){out.textContent="Admin login required.";return}
+  const title=$("#seo-title-input").value.trim(),description=$("#seo-description-input").value.trim();
+  if(!title||!description){out.textContent="Title aur description dono bharna zaroori hai.";return}
+  if(title.length>90||description.length>160){out.textContent="Title 90 aur description 160 characters tak rakhein.";return}
+  button.disabled=true;out.textContent="SEO settings save ho rahi hain…";
+  try{
+   const ref=hubCloud.db.collection("siteConfig").doc("public");
+   await ref.set({seoTitle:title,seoDescription:description,seoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   const check=await ref.get(),saved=check.data()||{};
+   if(saved.seoTitle!==title||saved.seoDescription!==description)throw Error("Save verification match nahi hua.");
+   out.textContent="SEO settings save aur verify ho gayi. Public website par title/description apply honge; Google result apne crawl ke baad update karega.";
+   if(frame?.contentWindow)frame.contentWindow.location.reload();
+  }catch(e){out.textContent="SEO save failed: "+(e.code?e.code+" — ":"")+(e.message||e)}
+  finally{button.disabled=false}
+ });
+})();
+
 })();
