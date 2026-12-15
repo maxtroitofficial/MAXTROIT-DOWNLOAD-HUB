@@ -38,3 +38,26 @@ body.fm-radio-open{overflow:hidden}body.fm-radio-open .fm-mini-player{top:390px;
 .header-link-fm .fm-nav-icon{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:linear-gradient(140deg,#6854e8,#4936a8);color:#fff}
 .header-link-fm .fm-nav-icon svg{width:17px;height:17px;display:block}
 @media(max-width:650px){.header-link-fm{width:34px;height:34px;min-width:34px;flex-basis:34px;border-radius:10px}}
+
+
+/* Compact circular FM launcher, matching a right-side floating music control */
+.fm-floating-launch{
+ position:fixed;right:14px;bottom:calc(24px + env(safe-area-inset-bottom,0px));
+ z-index:9996;width:48px;height:48px;min-height:48px;padding:0;
+ display:grid;place-items:center;gap:0;
+ border:1px solid #ffffff35;border-radius:50%;
+ background:linear-gradient(145deg,#8068ff,#4936ad);color:#fff;
+ box-shadow:0 6px 20px #0008,0 0 0 3px #8e7bff22;
+ cursor:pointer;transition:transform .18s,box-shadow .18s;
+}
+.fm-floating-launch:hover{transform:translateY(-2px);box-shadow:0 9px 26px #0009,0 0 0 4px #8e7bff30}
+.fm-floating-launch:active{transform:scale(.94)}
+.fm-floating-launch:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fm-floating-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:transparent}
+.fm-floating-icon svg{display:block;width:24px;height:24px}
+.fm-floating-label{display:none!important}
+body.fm-radio-open .fm-floating-launch{display:none}
+@media(max-width:650px){
+ .fm-floating-launch{right:12px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px}
+ .fm-floating-icon,.fm-floating-icon svg{width:22px;height:22px}
+}
