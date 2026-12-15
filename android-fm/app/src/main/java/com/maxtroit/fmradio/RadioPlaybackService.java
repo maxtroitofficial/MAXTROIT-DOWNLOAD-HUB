@@ -52,7 +52,7 @@ public class RadioPlaybackService extends MediaSessionService {
    @Override public MediaSession.ConnectionResult onConnect(MediaSession mediaSession,MediaSession.ControllerInfo controller){
     SessionCommands commands=MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
       .buildUpon().add(stopCommand).build();
-    return new MediaSession.ConnectionResult.AcceptedResultBuilder(mediaSession,controller)
+    return new MediaSession.ConnectionResult.AcceptedResultBuilder(mediaSession)
       .setAvailableSessionCommands(commands)
       .setCustomLayout(Collections.singletonList(new CommandButton.Builder(CommandButton.ICON_STOP)
        .setDisplayName("Stop FM").setSessionCommand(stopCommand).build()))
