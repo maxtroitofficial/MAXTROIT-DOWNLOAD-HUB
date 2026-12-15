@@ -7,6 +7,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.content.pm.PackageManager;
 import android.util.Log;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -21,6 +25,8 @@ public class MainActivity extends Activity {
  private static final int NOTIFICATION_PERMISSION_REQUEST=4102;
  private WebView webView;
  private WebViewAssetLoader assetLoader;
+ private boolean pendingRendererRecovery=false;
+ private boolean rendererRecoveryAttempted=false;
 
  public final class RadioBridge {
   @JavascriptInterface public void play(String url,String title,String subtitle) {
@@ -75,10 +81,11 @@ public class MainActivity extends Activity {
    @Override public boolean onRenderProcessGone(WebView v,android.webkit.RenderProcessGoneDetail detail) {
     Log.e(TAG,"WebView renderer exited; crashed="+detail.didCrash());
     if(v!=webView)return true;
-    try { if(v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)v.getParent()).removeView(v); }
+    try { if(v.getParent() instanceof ViewGroup)((ViewGroup)v.getParent()).removeView(v); }
     catch(Exception ignored) {}
     v.destroy();webView=null;
-    if(!isFinishing()&&!isDestroyed())createRadioWebView();
+    if(hasWindowFocus()&&!isFinishing()&&!isDestroyed())recoverRenderer();
+    else pendingRendererRecovery=true;
     return true;
    }
    @Override public void onReceivedError(WebView v,WebResourceRequest q,android.webkit.WebResourceError e) {
@@ -89,11 +96,32 @@ public class MainActivity extends Activity {
   view.loadUrl("https://appassets.androidplatform.net/assets/fm-app.html");
  }
 
+ private void recoverRenderer() {
+  pendingRendererRecovery=false;
+  if(rendererRecoveryAttempted){showRendererFallback();return;}
+  rendererRecoveryAttempted=true;
+  Log.i(TAG,"Recreating WebView after renderer termination");
+  createRadioWebView();
+ }
+
+ private void showRendererFallback() {
+  LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
+  box.setPadding(32,64,32,32);box.setBackgroundColor(Color.rgb(7,11,22));
+  TextView message=new TextView(this);message.setText("FM screen stopped unexpectedly. Your radio service may still be running. Tap Reload to reopen the screen.");
+  message.setTextColor(Color.WHITE);message.setTextSize(17);box.addView(message);
+  Button reload=new Button(this);reload.setText("Reload FM");reload.setOnClickListener(v->{rendererRecoveryAttempted=false;createRadioWebView();});
+  box.addView(reload);setContentView(box);
+ }
+
  @Override public void onBackPressed() {
   if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();
  }
  @Override protected void onPause() { if(webView!=null)webView.onPause();super.onPause(); }
- @Override protected void onResume() { super.onResume();if(webView!=null)webView.onResume(); }
+ @Override protected void onResume() {
+  super.onResume();
+  if(pendingRendererRecovery)recoverRenderer();
+  else if(webView!=null)webView.onResume();
+ }
  @Override protected void onDestroy() {
   if(webView!=null){webView.loadUrl("about:blank");webView.destroy();webView=null;}
   super.onDestroy();
