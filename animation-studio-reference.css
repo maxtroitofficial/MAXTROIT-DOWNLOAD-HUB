@@ -77,3 +77,51 @@
  #seasonal-effects-panel .as-wide{grid-column:auto}
  #seasonal-effects-panel .as-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Mobile quick-workspace: reduce page length and remove sideways scrolling. */
+#seasonal-effects-panel .as-simple-details{margin:9px 0;border:1px solid #29384f;border-radius:11px;background:#0b1421;overflow:hidden}
+#seasonal-effects-panel .as-simple-details>summary{list-style:none;cursor:pointer;padding:11px 13px;color:#eaf0ff;font-size:12px;font-weight:800}
+#seasonal-effects-panel .as-simple-details>summary::-webkit-details-marker{display:none}
+#seasonal-effects-panel .as-simple-details>summary:after{content:"＋";float:right;color:#a99cff}
+#seasonal-effects-panel .as-simple-details[open]>summary:after{content:"−"}
+@media(max-width:760px){
+ #seasonal-effects-panel .as-shell{padding:8px 9px 18px}
+ #seasonal-effects-panel .as-head{gap:7px}
+ #seasonal-effects-panel .as-head p{display:none}
+ #seasonal-effects-panel .as-head .as-actions{display:flex;width:auto}
+ #seasonal-effects-panel .as-head .as-actions button{min-height:36px;padding:7px 10px}
+ #seasonal-effects-panel .as-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #seasonal-effects-panel .as-stat{padding:7px 5px;text-align:center}
+ #seasonal-effects-panel .as-stat b{font-size:15px}
+ #seasonal-effects-panel .as-stat span{font-size:9px}
+ #seasonal-effects-panel .as-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #seasonal-effects-panel .as-layout>.as-card{padding:9px}
+ #seasonal-effects-panel .as-layout>.as-card:last-child{order:0}
+ #seasonal-effects-panel .as-layout>.as-card:first-child{order:1}
+ #seasonal-effects-panel .as-layout>.as-card:last-child>h3:not(:first-child){display:none}
+ #seasonal-effects-panel .as-preview{min-height:190px;max-height:230px}
+ #seasonal-effects-panel .as-devicebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #seasonal-effects-panel .as-devicebar button{font-size:10px;padding:6px 3px;min-height:34px}
+ #seasonal-effects-panel .as-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+ #seasonal-effects-panel .as-tools button{min-height:34px;padding:6px 3px;font-size:10px}
+ #seasonal-effects-panel .as-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #seasonal-effects-panel .as-fields label{font-size:10px}
+ #seasonal-effects-panel .as-fields input,#seasonal-effects-panel .as-fields select{min-height:36px;padding:7px;font-size:12px}
+ #seasonal-effects-panel .as-fields .as-wide{grid-column:1/-1}
+ #seasonal-effects-panel .as-category-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:5px}
+ #seasonal-effects-panel .as-category-rail button{white-space:normal;min-width:0;padding:6px 4px;font-size:9px}
+ #seasonal-effects-panel #as-editor-view>.as-row{overflow:visible;flex-wrap:wrap}
+ #seasonal-effects-panel #as-editor-view>.as-row button{flex:1 1 28%;min-width:0}
+ #seasonal-effects-panel [data-as-tab]{flex:1 1 22%;font-size:10px;padding:7px 3px;min-height:34px}
+ #seasonal-effects-panel #as-timeline{overflow-x:hidden!important;max-height:170px}
+ #seasonal-effects-panel #as-timeline .as-row{width:100%;min-width:0;flex-wrap:wrap}
+ #seasonal-effects-panel .as-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #seasonal-effects-panel .as-item{padding:6px;gap:5px}
+ #seasonal-effects-panel .as-thumb{width:38px;height:34px}
+ #seasonal-effects-panel .as-item button{font-size:9px;padding:4px 5px}
+}
+@media(max-width:390px){
+ #seasonal-effects-panel .as-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #seasonal-effects-panel .as-wide{grid-column:1/-1}
+ #seasonal-effects-panel .as-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
