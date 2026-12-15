@@ -97,6 +97,8 @@ function applyVisualEdits(edits){
   // Last-resort stable match: if the public page rebuilt an element with different classes,
   // use its original leaf text only when that text identifies exactly one element of the same tag.
   if(meta.tag&&meta.text){const matches=[...document.querySelectorAll(meta.tag)].filter(node=>node.children.length===0&&String(node.textContent||"").trim().slice(0,100)===meta.text);if(matches.length===1)return matches[0]}
+  // Stable structural fallback also resolves images, empty sections and containers with no text.
+  if(Array.isArray(meta.path)&&meta.path.length){let node=document.body;for(const part of meta.path){if(!node)break;const children=[...node.children].filter(child=>child.tagName.toLowerCase()===part.tag);node=children[part.index]||null;if(node&&part.id&&node.id!==part.id)node=null;}if(node&&(!meta.tag||node.tagName.toLowerCase()===meta.tag))return node;}
   if(selector===" #hero-art-logo"||String(selector).includes("hero-art-logo"))return document.getElementById("hero-art-logo");
   if(String(selector).includes("hero-logo-icon"))return document.getElementById("hero-logo-icon");
   return null;
