@@ -1,5 +1,8 @@
 package com.maxtroit.fmradio;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -7,6 +10,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.content.pm.PackageManager;
 import android.util.Log;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -53,6 +59,8 @@ public class MainActivity extends Activity {
 
  @Override public void onCreate(Bundle b) {
   super.onCreate(b);
+  logLifecycle("MainActivity onCreate");
+  showPreviousCrashIfAny();
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED)
    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},NOTIFICATION_PERMISSION_REQUEST);
   getWindow().setStatusBarColor(Color.rgb(10,14,29));
@@ -116,13 +124,17 @@ public class MainActivity extends Activity {
  @Override public void onBackPressed() {
   if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();
  }
- @Override protected void onPause() { if(webView!=null)webView.onPause();super.onPause(); }
+ @Override protected void onStart() { super.onStart(); logLifecycle("MainActivity onStart"); }
+ @Override protected void onStop() { logLifecycle("MainActivity onStop"); super.onStop(); }
+ @Override protected void onPause() { logLifecycle("MainActivity onPause"); if(webView!=null)webView.onPause();super.onPause(); }
  @Override protected void onResume() {
   super.onResume();
+  logLifecycle("MainActivity onResume");
   if(pendingRendererRecovery)recoverRenderer();
   else if(webView!=null)webView.onResume();
  }
  @Override protected void onDestroy() {
+  logLifecycle("MainActivity onDestroy finishing="+isFinishing()+" changingConfig="+isChangingConfigurations());
   if(webView!=null){webView.loadUrl("about:blank");webView.destroy();webView=null;}
   super.onDestroy();
  }
