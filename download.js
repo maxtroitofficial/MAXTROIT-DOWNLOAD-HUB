@@ -145,11 +145,16 @@ async function showViewDetailsGate(finalUrl,item={}){
    });
    tasksHost.append(button);
   });
-  function updateProgress(){
+  let linksUnlockStarted=false;
+  async function updateProgress(){
    const done=completed.size,total=tasks.length;count.textContent="Steps Completed "+done+"/"+total;progressFill.style.width=(total?done/total*100:100)+"%";
-   if(done===total){
-    message.textContent="All steps completed. Your download is unlocked.";showAllLinks();
-    if(!allLinks.length&&!destinationUrl){message.textContent="All steps completed, but the admin has not set a final download URL. Please contact the site admin.";link.hidden=true;link.removeAttribute("href")}
+   if(done===total&&!linksUnlockStarted){
+    linksUnlockStarted=true;
+    message.textContent="All steps completed. Loading your download links…";
+    await showAllLinks();
+    const hasOriginal=!!destinationUrl;
+    const hasExtras=allLinksHost.querySelectorAll("a.vdu-download-link").length>0;
+    if(!hasOriginal&&!hasExtras){message.textContent="All steps completed, but no download links were found for this post. Please check the saved links in Admin Panel.";link.hidden=true;link.removeAttribute("href")}
     (originalLinkHost.hidden?allLinksHost:originalLinkHost).scrollIntoView({behavior:"smooth",block:"nearest"});
    }
   }
