@@ -61,12 +61,61 @@
 #seasonal-effects-panel .as-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.as-kicker{font-size:11px;letter-spacing:2px;color:#93a4bd;font-weight:800}.as-head h2{margin:5px 0;font-size:26px}.as-head p,.as-muted{color:#9eacc1;line-height:1.5}.as-actions,.as-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.as-actions button,#seasonal-effects-panel button{border:1px solid #34445c;background:#172235;color:#edf4ff;border-radius:10px;padding:10px 14px;min-height:40px;font-weight:700}.as-actions .primary,#as-save{background:#635bff;border-color:#817bff;color:white}.as-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}.as-stat{padding:13px;border:1px solid #29384d;border-radius:13px;background:#121e30}.as-stat b{display:block;font-size:22px}.as-stat span{font-size:11px;color:#9eacc1}.as-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:14px}.as-card{border:1px solid #29384d;border-radius:16px;padding:15px;background:#101b2b;min-width:0}.as-card h3{margin:0 0 12px;font-size:15px}.as-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.as-fields label{display:grid;gap:6px;color:#b8c5d8;font-size:12px;font-weight:700}.as-fields input,.as-fields select,.as-fields textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #394b64;background:#091321;color:#f8fafc;border-radius:9px;padding:10px;min-height:40px}.as-fields textarea{min-height:66px}.as-wide{grid-column:1/-1}.as-preview{min-height:190px;display:grid;place-items:center;overflow:hidden;border:1px dashed #465873;border-radius:13px;background:radial-gradient(ellipse at top,#263a57,#08111f);position:relative}.as-preview img,.as-preview video{max-width:95%;max-height:210px;object-fit:contain}.as-preview:after{content:"LIVE PREVIEW";position:absolute;bottom:8px;right:10px;font-size:9px;letter-spacing:1px;color:#9eacc1}.as-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.as-item{padding:10px;border:1px solid #2b3a50;border-radius:12px;background:#0b1524;display:flex;gap:9px;align-items:center;min-width:0}.as-thumb{width:58px;height:48px;flex:none;border-radius:8px;background:#26364b;object-fit:cover}.as-item b{display:block;overflow-wrap:anywhere;font-size:12px}.as-item small{color:#9eacc1}.as-item button{padding:6px 9px;min-height:30px;font-size:11px}.as-position{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.as-position button{font-size:11px;padding:8px 4px}.as-status{color:#b6c8df;font-size:13px;min-height:22px;margin-top:12px}.as-note{font-size:11px;color:#8292a8;line-height:1.5}.as-toggle{display:flex!important;align-items:center;gap:8px}.as-toggle input{width:auto!important;min-height:auto!important}
 @media(max-width:760px){#seasonal-effects-panel .as-shell{margin:8px;padding:12px}.as-layout{grid-template-columns:1fr}.as-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.as-list{grid-template-columns:1fr}.as-head h2{font-size:22px}}
 @media(max-width:390px){.as-fields{grid-template-columns:1fr}.as-wide{grid-column:auto}.as-actions button{flex:1}}
+
+/* Mobile-first Animation Studio workspace */
+#seasonal-effects-panel .as-shell{max-width:1440px;margin:10px auto;padding:clamp(10px,2vw,22px);border-radius:18px}
+#seasonal-effects-panel .as-head h2{font-size:clamp(22px,3vw,30px)}
+#seasonal-effects-panel .as-layout{grid-template-columns:minmax(0,1.45fr) minmax(290px,.75fr);align-items:start}
+#seasonal-effects-panel .as-preview{min-height:clamp(260px,38vw,470px);background:linear-gradient(180deg,#101827 0 12%,#182336 12% 13%,#080d17 13% 100%);touch-action:pan-y}
+#seasonal-effects-panel .as-preview:before{content:"MY DOWNLOAD HUB · LIVE WEBSITE PREVIEW";position:absolute;top:10px;left:12px;font-size:9px;letter-spacing:1px;color:#90a4c2;z-index:2}
+#seasonal-effects-panel .as-preview img,#seasonal-effects-panel .as-preview video{position:absolute;left:50%;top:50%;max-width:none;max-height:none;object-fit:contain;transform:translate(-50%,-50%);transform-origin:center;z-index:3;touch-action:none}
+#seasonal-effects-panel .as-devicebar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#seasonal-effects-panel .as-devicebar button[aria-pressed=true]{background:#635bff;border-color:#938cff}
+#seasonal-effects-panel .as-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+#seasonal-effects-panel .as-tools button{font-size:12px;padding:8px 4px}
+#seasonal-effects-panel .as-row{min-width:0}
+#seasonal-effects-panel #as-timeline{max-width:100%;overscroll-behavior-x:contain}
+#seasonal-effects-panel #as-timeline .as-row{width:max-content;min-width:100%;flex-wrap:nowrap}
+#seasonal-effects-panel .as-card{min-width:0}
+#seasonal-effects-panel .as-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+#seasonal-effects-panel .as-fields input[type=range]{accent-color:#817bff;padding:0}
+@media(max-width:760px){
+ #seasonal-effects-panel .as-shell{margin:0;padding:10px;border:0;border-radius:0;box-shadow:none}
+ #seasonal-effects-panel .as-head{position:sticky;top:0;z-index:12;padding:9px 0;background:#0d1523ee;backdrop-filter:blur(14px)}
+ #seasonal-effects-panel .as-head p{font-size:12px;margin:5px 0}
+ #seasonal-effects-panel .as-head .as-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ #seasonal-effects-panel .as-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+ #seasonal-effects-panel .as-stat{padding:10px}
+ #seasonal-effects-panel .as-stat b{font-size:20px}
+ #seasonal-effects-panel .as-layout{display:flex;flex-direction:column;gap:10px}
+ #seasonal-effects-panel .as-layout>.as-card{width:100%;box-sizing:border-box}
+ #seasonal-effects-panel .as-layout>.as-card:first-child{order:0}
+ #seasonal-effects-panel .as-layout>.as-card:last-child{order:1}
+ #seasonal-effects-panel .as-preview{min-height:38vh;max-height:420px}
+ #seasonal-effects-panel .as-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #seasonal-effects-panel .as-fields label{font-size:11px}
+ #seasonal-effects-panel .as-fields input,#seasonal-effects-panel .as-fields select,#seasonal-effects-panel .as-fields textarea{font-size:14px;min-height:42px}
+ #seasonal-effects-panel .as-wide{grid-column:1/-1}
+ #seasonal-effects-panel .as-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #seasonal-effects-panel .as-actions button{width:100%;min-width:0;padding:9px 6px;font-size:12px}
+ #seasonal-effects-panel .as-list{grid-template-columns:1fr}
+ #seasonal-effects-panel .as-item{align-items:flex-start}
+ #seasonal-effects-panel [data-as-tab]{flex:1 1 44%;font-size:11px;padding:8px 5px}
+ #seasonal-effects-panel #as-timeline{margin-left:-4px;margin-right:-4px}
+ #seasonal-effects-panel .as-card{padding:12px}
+}
+@media(max-width:390px){
+ #seasonal-effects-panel .as-fields{grid-template-columns:1fr}
+ #seasonal-effects-panel .as-wide{grid-column:auto}
+ #seasonal-effects-panel .as-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #seasonal-effects-panel .as-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <div class="as-shell">
  <div class="as-head"><div><div class="as-kicker">MY DOWNLOAD HUB · CREATIVE CONTROL</div><h2>Animation Studio</h2><p>Jhalar, lights, decorations, weather, festival aur custom animations ko upload, arrange aur publish karein.</p></div><div class="as-actions"><button type="button" id="as-new">＋ Add Animation</button><button type="button" id="as-reload">↻ Reload</button></div></div>
  <div class="as-stats"><div class="as-stat"><b id="as-total">0</b><span>Total animations</span></div><div class="as-stat"><b id="as-active">0</b><span>Active</span></div><div class="as-stat"><b id="as-scheduled">0</b><span>Scheduled</span></div><div class="as-stat"><b id="as-drafts">0</b><span>Drafts</span></div></div>
  <div class="as-layout">
-  <div class="as-card"><h3>Animation placement preview</h3><div class="as-preview" id="as-preview"><span class="as-muted">Upload an animation to preview it here</span></div>
+  <div class="as-card"><h3>Live Site Preview & Perspective</h3><div class="as-devicebar"><button type="button" data-as-device="mobile" aria-pressed="true">Mobile</button><button type="button" data-as-device="tablet" aria-pressed="false">Tablet</button><button type="button" data-as-device="desktop" aria-pressed="false">Desktop</button><button type="button" id="as-preview-full">Fullscreen</button></div><div class="as-tools"><button type="button" id="as-preview-play">▶ Play</button><button type="button" id="as-preview-pause">Ⅱ Pause</button><button type="button" id="as-preview-restart">↺ Restart</button></div><div class="as-preview" id="as-preview"><span class="as-muted">Upload an animation to preview it here</span></div>
    <div class="as-row" style="margin:12px 0"><label class="as-toggle"><input id="as-enabled" type="checkbox" checked> Enable this animation</label><label class="as-toggle"><input id="as-loop" type="checkbox" checked> Loop</label></div>
    <div class="as-fields">
     <label class="as-wide">Animation file · GIF, animated WebP, PNG, MP4, WebM<input id="as-file" type="file" accept=".gif,.webp,.png,.jpg,.jpeg,.mp4,.webm,image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm"></label>
@@ -75,7 +124,7 @@
     <label>Placement<select id="as-placement"><option value="top">Top edge</option><option value="bottom">Bottom edge</option><option value="left">Left side</option><option value="right">Right side</option><option value="corners">All four corners</option><option value="fullscreen">Full screen overlay</option><option value="background">Background / behind content</option><option value="floating">Floating overlay</option><option value="custom">Custom position</option></select></label>
     <label>Layer / perspective<select id="as-layer"><option value="front">In front of content</option><option value="back">Behind content</option></select></label>
     <label>X position (%)<input id="as-x" type="number" min="0" max="100" value="50"></label><label>Y position (%)<input id="as-y" type="number" min="0" max="100" value="5"></label>
-    <label>Width (% screen)<input id="as-width" type="number" min="5" max="100" value="100"></label><label>Opacity (%)<input id="as-opacity" type="number" min="5" max="100" value="100"></label>
+    <label>Width (% screen)<input id="as-width" type="number" min="5" max="100" value="100"></label><label>Height (% preview)<input id="as-height" type="number" min="5" max="100" value="35"></label><label>Opacity (%)<input id="as-opacity" type="number" min="5" max="100" value="100"></label>
     <label>Scale (%)<input id="as-scale" type="number" min="10" max="250" value="100"></label><label>Rotation (degrees)<input id="as-rotation" type="number" min="-180" max="180" value="0"></label>
     <label>3D depth / tilt (degrees)<input id="as-depth" type="number" min="-60" max="60" value="0"></label><label>Speed (%)<input id="as-speed" type="number" min="25" max="300" value="100"></label>
     <label>Mobile display<select id="as-mobile"><option value="show">Show</option><option value="hide">Hide</option></select></label><label>Desktop display<select id="as-desktop"><option value="show">Show</option><option value="hide">Hide</option></select></label>
