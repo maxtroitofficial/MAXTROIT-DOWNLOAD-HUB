@@ -425,54 +425,37 @@ $("#flash-logo-open-editor")?.addEventListener("click",()=>$("#flash-editor-tab"
 })();
 
 
-/* Admin-only Seasonal & Festival Effects Manager. */
+/* Admin-only Animation Studio: upload, arrange and publish safe media assets. */
 (function(){
  const $=s=>document.querySelector(s),panel=$("#seasonal-effects-panel"),tab=$("#seasonal-effects-tab");
  if(!panel||!tab)return;
  const preview=document.querySelector(".preview-area"),dock=document.querySelector(".tool-dock");
- const otherPanels=["#logo-settings-panel","#flash-editor-panel","#design-studio","#fm-admin","#social-admin","#seo-settings-panel"];
- function closeSeasonal(){
-  panel.hidden=true;if(preview)preview.hidden=false;if(dock)dock.hidden=false;
-  document.body.classList.remove("seasonal-effects-workspace");tab.setAttribute("aria-pressed","false");
- }
- async function loadSeasonal(){
-  const out=$("#seasonal-status");out.textContent="Seasonal effect settings load ho rahi hain…";
-  try{
-   const snap=await hubCloud.db.collection("siteConfig").doc("public").get(),cfg=(snap.data()||{}).seasonalEffects||{};
-   $("#seasonal-enabled").checked=cfg.enabled===true;
-   $("#seasonal-preset").value=["winter","christmas","holi","diwali","eid","sankranti","independence","newyear","valentines"].includes(cfg.preset)?cfg.preset:"winter";
-   $("#seasonal-intensity").value=["low","medium","high"].includes(cfg.intensity)?cfg.intensity:"medium";
-   out.textContent=cfg.enabled===true?"Saved effect ON hai: "+$("#seasonal-preset").selectedOptions[0].textContent:"Effect OFF hai. Admin ON karke Save karein.";
-  }catch(e){out.textContent="Settings load nahi hui: "+(e.code?e.code+" — ":"")+(e.message||e)}
- }
- tab.addEventListener("click",()=>{
-  const open=panel.hidden;if(!open){closeSeasonal();return}
-  panel.hidden=false;if(preview)preview.hidden=true;if(dock)dock.hidden=true;
-  otherPanels.forEach(s=>{const el=$(s);if(el)el.hidden=true});
-  document.body.classList.add("seasonal-effects-workspace");tab.setAttribute("aria-pressed","true");
-  ["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab","seo-settings-tab"].forEach(id=>{const el=$("#"+id);if(el)el.setAttribute("aria-pressed","false")});
-  loadSeasonal();
- });
- ["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab","seo-settings-tab","open-advanced-builder"].forEach(id=>{
-  $("#"+id)?.addEventListener("click",()=>{if(!panel.hidden)closeSeasonal()},true);
- });
- $("#seasonal-reload").addEventListener("click",loadSeasonal);
- $("#seasonal-save").addEventListener("click",async()=>{
-  const button=$("#seasonal-save"),out=$("#seasonal-status");
-  if(!window.hubCloud?.ready||!hubCloud.db||!hubCloud.auth){out.textContent="Firebase ready nahi hai. Refresh karke dobara try karein.";return}
-  if(!authOk(hubCloud.auth.currentUser)){out.textContent="Admin login required.";return}
-  const cfg={enabled:$("#seasonal-enabled").checked,preset:$("#seasonal-preset").value,intensity:$("#seasonal-intensity").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  button.disabled=true;out.textContent="Seasonal settings save ho rahi hain…";
-  try{
-   const ref=hubCloud.db.collection("siteConfig").doc("public");
-   await ref.set({seasonalEffects:cfg},{merge:true});
-   const check=await ref.get(),saved=(check.data()||{}).seasonalEffects||{};
-   if(saved.enabled!==cfg.enabled||saved.preset!==cfg.preset||saved.intensity!==cfg.intensity)throw Error("Save verification match nahi hua.");
-   out.textContent=(cfg.enabled?"ON · ":"OFF · ")+$("#seasonal-preset").selectedOptions[0].textContent+" save aur verify ho gaya. Public page refresh/live update hoga.";
-   if(frame?.contentWindow)frame.contentWindow.location.reload();
-  }catch(e){out.textContent="Save failed: "+(e.code?e.code+" — ":"")+(e.message||e)}
-  finally{button.disabled=false}
- });
+ const fields=["name","category","placement","layer","x","y","width","opacity","scale","rotation","depth","speed","mobile","desktop","start","end","description","hang","spacing","glow","wave","enabled","loop"];
+ let items=[],selectedId=null,uploadedFile=null,studioEnabled=true;
+ const status=$("#as-status"),clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||min));
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function close(){panel.hidden=true;if(preview)preview.hidden=false;if(dock)dock.hidden=false;document.body.classList.remove("seasonal-effects-workspace");tab.setAttribute("aria-pressed","false")}
+ async function read(){status.textContent="Saved animations load ho rahi hain…";try{const snap=await hubCloud.db.collection("siteConfig").doc("public").get(),cfg=(snap.data()||{}).animationStudio||{};items=Array.isArray(cfg.items)?cfg.items:[];studioEnabled=cfg.enabled!==false;render();status.textContent="Library loaded. "+items.length+" animation(s)."}catch(e){status.textContent="Load failed: "+(e.code||"")+" "+(e.message||e)}}
+ function stats(){const now=Date.now();$("#as-total").textContent=items.length;$("#as-active").textContent=items.filter(x=>x.enabled&&x.published).length;$("#as-scheduled").textContent=items.filter(x=>x.startAt&&new Date(x.startAt).getTime()>now).length;$("#as-drafts").textContent=items.filter(x=>!x.published).length}
+ function render(){stats();const q=($("#as-search").value||"").toLowerCase();$("#as-library").innerHTML=items.filter(x=>(x.name+" "+x.category).toLowerCase().includes(q)).map(x=>'<div class="as-item"><img class="as-thumb" src="'+esc(x.url)+'" alt=""><div style="min-width:0;flex:1"><b>'+esc(x.name)+'</b><small>'+esc(x.category)+' · '+(x.published?"Published":"Draft")+'</small><div class="as-row"><button type="button" data-as-edit="'+esc(x.id)+'">Edit</button><button type="button" data-as-toggle="'+esc(x.id)+'">'+(x.enabled?"Disable":"Enable")+'</button></div></div></div>').join("")||'<p class="as-muted">No animation uploaded yet.</p>'}
+ function value(id){return $("#as-"+id).value}
+ function set(id,v){const el=$("#as-"+id);if(el)el.value=v??""}
+ function current(){return items.find(x=>x.id===selectedId)||null}
+ function previewFile(url,type){const host=$("#as-preview");host.replaceChildren();if(!url){host.innerHTML="<span class='as-muted'>Upload an animation to preview it here</span>";return}let el;if(String(type).startsWith("video/")){el=document.createElement("video");el.muted=true;el.autoplay=true;el.loop=true;el.playsInline=true}else{el=document.createElement("img");el.alt="Animation preview"}el.src=url;host.appendChild(el)}
+ function loadItem(x){selectedId=x?.id||null;uploadedFile=null;set("name",x?.name||"");set("category",x?.category||"Decorative Jhalar");set("placement",x?.placement||"top");set("layer",x?.layer||"front");set("x",x?.x??50);set("y",x?.y??5);set("width",x?.width??100);set("opacity",x?.opacity??100);set("scale",x?.scale??100);set("rotation",x?.rotation??0);set("depth",x?.depth??0);set("speed",x?.speed??100);set("mobile",x?.mobile||"show");set("desktop",x?.desktop||"show");set("start",x?.startAt||"");set("end",x?.endAt||"");set("description",x?.description||"");set("hang",x?.hang??18);set("spacing",x?.spacing??8);set("glow",x?.glow??65);set("wave",x?.wave??100);$("#as-enabled").checked=x?x.enabled!==false:true;$("#as-loop").checked=x?x.loop!==false:true;previewFile(x?.url,x?.contentType)}
+ function collect(){const old=current();return {id:selectedId||("anim_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7)),name:value("name").trim(),category:value("category"),placement:value("placement"),layer:value("layer"),x:clamp(value("x"),0,100),y:clamp(value("y"),0,100),width:clamp(value("width"),5,100),opacity:clamp(value("opacity"),5,100),scale:clamp(value("scale"),10,250),rotation:clamp(value("rotation"),-180,180),depth:clamp(value("depth"),-60,60),speed:clamp(value("speed"),25,300),mobile:value("mobile"),desktop:value("desktop"),startAt:value("start"),endAt:value("end"),description:value("description").trim(),hang:clamp(value("hang"),1,80),spacing:clamp(value("spacing"),1,40),glow:clamp(value("glow"),0,100),wave:clamp(value("wave"),0,300),enabled:$("#as-enabled").checked,loop:$("#as-loop").checked,published:old?.published===true,url:old?.url||"",contentType:old?.contentType||"",updatedAt:Date.now()}}
+ async function persist(publish){if(!window.hubCloud?.ready||!hubCloud.db||!hubCloud.auth||!authOk(hubCloud.auth.currentUser)){status.textContent="Admin login / Firebase connection required.";return}let x=collect();if(!x.name){status.textContent="Animation name bharna zaroori hai.";return}if(!x.url){status.textContent="Pehle animation file upload karein.";return}if(x.startAt&&x.endAt&&new Date(x.endAt)<=new Date(x.startAt)){status.textContent="End date, start date ke baad honi chahiye.";return}x.published=publish||x.published;const next=items.filter(v=>v.id!==x.id).concat(x);if(next.length>100){status.textContent="Maximum 100 animation entries allowed.";return}const buttons=["#as-save","#as-publish","#as-upload"].map($);buttons.forEach(b=>b.disabled=true);status.textContent=publish?"User Panel par publish ho raha hai…":"Animation save ho rahi hai…";try{const cfg={enabled:studioEnabled,items:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};const ref=hubCloud.db.collection("siteConfig").doc("public");await ref.set({animationStudio:cfg},{merge:true});const check=await ref.get(),saved=(check.data()||{}).animationStudio||{},match=(saved.items||[]).find(v=>v.id===x.id);if(!match||match.url!==x.url||match.published!==x.published)throw Error("Save verification match nahi hua.");items=next;selectedId=x.id;render();status.textContent=(publish?"Published":"Saved as draft")+" and verified. User Panel par "+(publish&&x.enabled?"visible hoga.":"abhi visible nahi hoga.");if(publish&&frame?.contentWindow)frame.contentWindow.location.reload()}catch(e){status.textContent="Save failed: "+(e.code?e.code+" — ":"")+(e.message||e)}finally{buttons.forEach(b=>b.disabled=false)}}
+ async function upload(){if(!window.hubCloud?.ready||!hubCloud.auth||!authOk(hubCloud.auth.currentUser)){status.textContent="Admin login required.";return}const f=$("#as-file").files[0]||uploadedFile;if(!f){status.textContent="Pehle file select karein.";return}const allowed={"image/gif":"gif","image/webp":"webp","image/png":"png","image/jpeg":"jpg","video/mp4":"mp4","video/webm":"webm"};const ext=(f.name.split(".").pop()||"").toLowerCase(),mime=f.type||({"gif":"image/gif","webp":"image/webp","png":"image/png","jpg":"image/jpeg","jpeg":"image/jpeg","mp4":"video/mp4","webm":"video/webm"}[ext]||"");if(!allowed[mime]||!["gif","webp","png","jpg","jpeg","mp4","webm"].includes(ext)){status.textContent="Sirf GIF, WebP, PNG, JPG, MP4 aur WebM allowed hain.";return}if(f.size>30*1024*1024){status.textContent="File 30 MB se chhoti honi chahiye.";return}const id=selectedId||("anim_"+Date.now().toString(36));const path="animation-assets/"+hubCloud.auth.currentUser.uid+"/"+id+"."+allowed[mime];const button=$("#as-upload");button.disabled=true;status.textContent="Firebase Storage par upload ho raha hai…";try{const ref=firebase.storage().ref().child(path);const task=ref.put(f,{contentType:mime,customMetadata:{owner:hubCloud.auth.currentUser.uid}});await task;const url=await ref.getDownloadURL();uploadedFile=null;selectedId=id;const old=items.find(x=>x.id===id);const x=collect();x.id=id;x.url=url;x.contentType=mime;x.published=old?.published===true;items=items.filter(v=>v.id!==id).concat(x);previewFile(url,mime);render();status.textContent="Upload complete. Ab Save Animation ya Publish to User Panel dabayein."}catch(e){status.textContent="Upload failed: "+(e.code?e.code+" — ":"")+(e.message||e)}finally{button.disabled=false}}
+ tab.addEventListener("click",()=>{const open=panel.hidden;if(!open){close();return}panel.hidden=false;if(preview)preview.hidden=true;if(dock)dock.hidden=true;["#logo-settings-panel","#flash-editor-panel","#design-studio","#fm-admin","#social-admin","#seo-settings-panel"].forEach(s=>{const el=$(s);if(el)el.hidden=true});document.body.classList.add("seasonal-effects-workspace");tab.setAttribute("aria-pressed","true");["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab","seo-settings-tab"].forEach(id=>$("#"+id)?.setAttribute("aria-pressed","false"));read()});
+ ["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab","seo-settings-tab","open-advanced-builder"].forEach(id=>$("#"+id)?.addEventListener("click",()=>{if(!panel.hidden)close()},true));
+ $("#as-new").addEventListener("click",()=>{loadItem(null);$("#as-file").value="";status.textContent="New animation ready. File upload karein."});
+ $("#as-reload").addEventListener("click",read);$("#as-upload").addEventListener("click",upload);$("#as-save").addEventListener("click",()=>persist(false));$("#as-publish").addEventListener("click",()=>persist(true));
+ $("#as-delete").addEventListener("click",async()=>{const x=current();if(!x){status.textContent="Delete karne ke liye library se animation select karein.";return}if(!confirm("Selected animation delete karein?"))return;const next=items.filter(v=>v.id!==x.id);try{await hubCloud.db.collection("siteConfig").doc("public").set({animationStudio:{enabled:studioEnabled,items:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true});if(x.url&&hubCloud.auth?.currentUser)await firebase.storage().refFromURL(x.url).delete().catch(()=>{});items=next;loadItem(null);render();status.textContent="Animation deleted."}catch(e){status.textContent="Delete failed: "+(e.message||e)}});
+ $("#as-file").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;uploadedFile=f;const url=URL.createObjectURL(f);previewFile(url,f.type);if(!value("name"))set("name",f.name.replace(/\.[^.]+$/,""))});
+ $("#as-search").addEventListener("input",render);
+ $("#as-library").addEventListener("click",async e=>{const edit=e.target.closest("[data-as-edit]"),toggle=e.target.closest("[data-as-toggle]");if(edit){const x=items.find(v=>v.id===edit.dataset.asEdit);loadItem(x);status.textContent="Editing: "+x.name}else if(toggle){const x=items.find(v=>v.id===toggle.dataset.asToggle);if(!x)return;x.enabled=!x.enabled;try{await hubCloud.db.collection("siteConfig").doc("public").set({animationStudio:{enabled:studioEnabled,items,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true});render();status.textContent=x.enabled?"Animation enabled.":"Animation disabled."}catch(err){x.enabled=!x.enabled;status.textContent="Update failed: "+(err.message||err)}}});
+ document.querySelectorAll("[data-as-place]").forEach(b=>b.addEventListener("click",()=>{set("placement",b.dataset.asPlace);const p=b.dataset.asPlace;if(p==="top"){set("x",50);set("y",5);set("width",100)}if(p==="bottom"){set("x",50);set("y",95);set("width",100)}if(p==="left"){set("x",3);set("y",50);set("width",30)}if(p==="right"){set("x",97);set("y",50);set("width",30)}if(p==="corners"||p==="fullscreen"||p==="background"){set("x",50);set("y",50);set("width",100)}}));
 })();
+
 
 })();
