@@ -61,3 +61,11 @@ body.fm-radio-open .fm-floating-launch{display:none}
  .fm-floating-launch{right:12px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:44px;height:44px;min-height:44px}
  .fm-floating-icon,.fm-floating-icon svg{width:22px;height:22px}
 }
+
+
+/* APK download action inside the FM Radio section */
+.fm-apk-download{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:14px;padding:0 22px;border:1px solid #ffffff55;border-radius:999px;background:linear-gradient(135deg,#278b70,#17664f);color:#fff;text-decoration:none;font-size:13px;font-weight:900;letter-spacing:.6px;box-shadow:0 8px 24px #08051f66;cursor:pointer}
+.fm-apk-download>span{font-size:22px;line-height:1}
+.fm-apk-download:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.fm-apk-download:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fm-apk-note{margin:8px 0 0!important;color:#aab8d2!important;font-size:10px!important}
