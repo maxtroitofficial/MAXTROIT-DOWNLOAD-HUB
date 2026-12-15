@@ -28,7 +28,7 @@ async function findItem(){
  if(!window.hubCloud?.ready) throw new Error("Cloud database is not connected.");
  if(id==="__unlock_link_settings__"){const snap=await hubCloud.db.collection("siteConfig").doc("unlockLinkSettings").get();const settings=snap.exists?snap.data():null;const url=String(settings?.destinationUrl||"");if(settings?.enabled===false||!/^https:\/\//i.test(url))return null;return {id,title:"Your Download",description:"Complete the steps below to access your download link.",category:"Other",url,isPublished:true,_virtualUnlockSettings:true};}
  const d=await hubCloud.db.collection("downloads").doc(id).get();
- if(d.exists){const item={id:d.id,...d.data()};if(item.url)return item;}
+ if(d.exists){const item={id:d.id,...d.data()};const hasMain=typeof item.url==="string"&&/^https?:\/\//i.test(item.url.trim());const hasExtra=Array.isArray(item.downloadLinks)&&item.downloadLinks.some(v=>v&&String(v.label||"").trim()&&/^https:\/\//i.test(String(v.url||"").trim()));if(hasMain||hasExtra)return item;}
  // A stale/removed download ID should still open the admin-configured unlock page when one is saved.
  const settingsSnap=await hubCloud.db.collection("siteConfig").doc("unlockLinkSettings").get();
  const settings=settingsSnap.exists?settingsSnap.data():null;
@@ -58,16 +58,17 @@ function previewEmbedUrl(raw){try{const u=new URL(raw);if(u.protocol!=="https:")
  await applyBrandLogo();
  try{
   const item=await findItem();
-  if(!item||!item.url){location.replace("./index.html#collection");return;}
-  const parsed=new URL(item.url);
-  if(!["http:","https:"].includes(parsed.protocol)) throw new Error("Invalid download link.");
+  const mainUrl=String(item?.url||"").trim();
+  const hasExtra=Array.isArray(item?.downloadLinks)&&item.downloadLinks.some(v=>v&&String(v.label||"").trim()&&/^https:\/\//i.test(String(v.url||"").trim()));
+  if(!item||(!/^https?:\/\//i.test(mainUrl)&&!hasExtra)){location.replace("./index.html#collection");return;}
+  const parsed=mainUrl?new URL(mainUrl):null;
+  if(parsed&&!["http:","https:"].includes(parsed.protocol)) throw new Error("Invalid download link.");
   title.textContent=item.title||"Download";
   await showDownloadPreview(item);
   description.textContent=item.description||"";
-  link.href=parsed.href;
-  link.hidden=true;link.style.display="none";
+  if(parsed){link.href=parsed.href;link.hidden=true;link.style.display="none";}
   document.title=(item.title||"Download")+" · MAXTROIT OFFICIAL";
-  await showViewDetailsGate(parsed.href,item);
+  await showViewDetailsGate(parsed?parsed.href:"",item);
  }catch(e){
   console.error("Download details:",e);
   title.textContent="Download unavailable";
