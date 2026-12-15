@@ -1,21 +1,101 @@
 package com.maxtroit.fmradio;
-import android.app.Activity;import android.content.Intent;import android.graphics.Color;import android.net.Uri;import android.os.Bundle;import android.os.Build;import android.content.pm.PackageManager;import android.webkit.CookieManager;import android.webkit.JavascriptInterface;import android.webkit.WebChromeClient;import android.webkit.WebResourceRequest;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;import androidx.webkit.WebViewAssetLoader;
-public class MainActivity extends Activity{
-private static final int NOTIFICATION_PERMISSION_REQUEST=4102;
-private WebView webView;private WebViewAssetLoader assetLoader;
-public final class RadioBridge{
-@JavascriptInterface public void play(String url,String title,String subtitle){
-try { Uri u=Uri.parse(url==null?"":url); if(!"https".equalsIgnoreCase(u.getScheme()))return;
-Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);i.setAction(RadioPlaybackService.ACTION_PLAY);
-i.putExtra(RadioPlaybackService.EXTRA_URL,u.toString());i.putExtra(RadioPlaybackService.EXTRA_TITLE,title==null?"FM Radio":title);
-i.putExtra(RadioPlaybackService.EXTRA_SUBTITLE,subtitle==null?"":subtitle);
-androidx.core.content.ContextCompat.startForegroundService(MainActivity.this,i);
-} catch(Exception e) { android.util.Log.e("FMRadio","Could not start radio service",e); }
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.content.pm.PackageManager;
+import android.util.Log;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.webkit.WebViewAssetLoader;
+
+public class MainActivity extends Activity {
+ private static final String TAG="FMRadio";
+ private static final int NOTIFICATION_PERMISSION_REQUEST=4102;
+ private WebView webView;
+ private WebViewAssetLoader assetLoader;
+
+ public final class RadioBridge {
+  @JavascriptInterface public void play(String url,String title,String subtitle) {
+   try {
+    Uri u=Uri.parse(url==null?"":url);
+    if(!"https".equalsIgnoreCase(u.getScheme())) return;
+    Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);
+    i.setAction(RadioPlaybackService.ACTION_PLAY);
+    i.putExtra(RadioPlaybackService.EXTRA_URL,u.toString());
+    i.putExtra(RadioPlaybackService.EXTRA_TITLE,title==null?"FM Radio":title);
+    i.putExtra(RadioPlaybackService.EXTRA_SUBTITLE,subtitle==null?"":subtitle);
+    androidx.core.content.ContextCompat.startForegroundService(MainActivity.this,i);
+   } catch(Exception e) { Log.e(TAG,"Could not start radio service",e); }
+  }
+  @JavascriptInterface public void pause() {
+   try { Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);i.setAction(RadioPlaybackService.ACTION_PAUSE);startService(i); }
+   catch(Exception e) { Log.e(TAG,"Could not pause radio",e); }
+  }
+  @JavascriptInterface public void stop() {
+   try { Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);i.setAction(RadioPlaybackService.ACTION_STOP);startService(i); }
+   catch(Exception e) { Log.e(TAG,"Could not stop radio",e); }
+  }
+ }
+
+ @Override public void onCreate(Bundle b) {
+  super.onCreate(b);
+  if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED)
+   requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},NOTIFICATION_PERMISSION_REQUEST);
+  getWindow().setStatusBarColor(Color.rgb(10,14,29));
+  getWindow().setNavigationBarColor(Color.rgb(7,11,22));
+  assetLoader=new WebViewAssetLoader.Builder().setDomain("appassets.androidplatform.net")
+   .addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
+  createRadioWebView();
+ }
+
+ private void createRadioWebView() {
+  WebView view=new WebView(this);webView=view;
+  view.setBackgroundColor(Color.rgb(7,11,22));
+  WebSettings s=view.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
+  s.setAllowFileAccess(false);s.setAllowContentAccess(true);
+  s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+  s.setMediaPlaybackRequiresUserGesture(true);s.setSupportMultipleWindows(false);
+  CookieManager.getInstance().setAcceptCookie(true);
+  view.addJavascriptInterface(new RadioBridge(),"AndroidFMBridge");
+  view.setWebViewClient(new WebViewClient() {
+   @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest q) {
+    return assetLoader.shouldInterceptRequest(q.getUrl());
+   }
+   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest q) {
+    return !"appassets.androidplatform.net".equalsIgnoreCase(q.getUrl().getHost());
+   }
+   @Override public boolean onRenderProcessGone(WebView v,android.webkit.RenderProcessGoneDetail detail) {
+    Log.e(TAG,"WebView renderer exited; crashed="+detail.didCrash());
+    if(v!=webView)return true;
+    try { if(v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)v.getParent()).removeView(v); }
+    catch(Exception ignored) {}
+    v.destroy();webView=null;
+    if(!isFinishing()&&!isDestroyed())createRadioWebView();
+    return true;
+   }
+   @Override public void onReceivedError(WebView v,WebResourceRequest q,android.webkit.WebResourceError e) {
+    Log.w(TAG,"Web resource error: "+e.getDescription());
+   }
+  });
+  view.setWebChromeClient(new WebChromeClient());setContentView(view);
+  view.loadUrl("https://appassets.androidplatform.net/assets/fm-app.html");
+ }
+
+ @Override public void onBackPressed() {
+  if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();
+ }
+ @Override protected void onPause() { if(webView!=null)webView.onPause();super.onPause(); }
+ @Override protected void onResume() { super.onResume();if(webView!=null)webView.onResume(); }
+ @Override protected void onDestroy() {
+  if(webView!=null){webView.loadUrl("about:blank");webView.destroy();webView=null;}
+  super.onDestroy();
+ }
 }
-@JavascriptInterface public void pause(){Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);i.setAction(RadioPlaybackService.ACTION_PAUSE);startService(i);}
-@JavascriptInterface public void stop(){Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);i.setAction(RadioPlaybackService.ACTION_STOP);startService(i);}}
-@Override public void onCreate(Bundle b){super.onCreate(b);if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},NOTIFICATION_PERMISSION_REQUEST);getWindow().setStatusBarColor(Color.rgb(10,14,29));getWindow().setNavigationBarColor(Color.rgb(7,11,22));assetLoader=new WebViewAssetLoader.Builder().setDomain("appassets.androidplatform.net").addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();webView=new WebView(this);webView.setBackgroundColor(Color.rgb(7,11,22));WebSettings s=webView.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setSupportMultipleWindows(false);CookieManager.getInstance().setAcceptCookie(true);webView.addJavascriptInterface(new RadioBridge(),"AndroidFMBridge");webView.setWebViewClient(new WebViewClient(){@Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest q){return assetLoader.shouldInterceptRequest(q.getUrl());}@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest q){return !"appassets.androidplatform.net".equalsIgnoreCase(q.getUrl().getHost());}});webView.setWebChromeClient(new WebChromeClient());setContentView(webView);webView.loadUrl("https://appassets.androidplatform.net/assets/fm-app.html");}
-@Override public void onBackPressed(){if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();}
-@Override protected void onPause(){if(webView!=null)webView.onPause();super.onPause();}
-@Override protected void onResume(){super.onResume();if(webView!=null)webView.onResume();}
-@Override protected void onDestroy(){if(webView!=null){webView.loadUrl("about:blank");webView.destroy();}super.onDestroy();}}
