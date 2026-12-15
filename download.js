@@ -81,6 +81,11 @@ async function showViewDetailsGate(finalUrl,item={}){
  const style=document.createElement("style");
  style.textContent='.view-details-unlock{margin:28px 0 18px;padding:22px;border:1px solid rgba(177,115,255,.32);border-radius:20px;background:linear-gradient(145deg,rgba(40,24,75,.72),rgba(13,18,38,.94));box-shadow:0 16px 45px rgba(0,0,0,.22);text-align:center}.vdu-shield{width:54px;height:54px;margin:0 auto 12px;display:grid;place-items:center;border-radius:18px;background:rgba(34,197,94,.14);color:#4ade80;font-size:28px}.view-details-unlock h2{margin:0 0 8px;font-size:1.35rem}.view-details-unlock p{margin:8px 0;color:var(--muted,#aab2ca);line-height:1.6}.vdg-timer{font-size:clamp(2rem,8vw,3rem);font-weight:800;letter-spacing:.04em;margin:16px 0;color:var(--text,#fff)}.vdu-actions{display:grid;grid-template-columns:1fr;gap:11px;margin:20px 0}.vdu-step{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:12px 15px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.045);color:#fff;text-decoration:none;text-align:left;font-weight:750}.vdu-icon{display:inline-grid;place-items:center;min-width:25px;width:25px;font-size:20px}.vdu-step:after{content:"↗";font-size:18px;color:#c4b5fd}.vdu-step.is-done{border-color:rgba(34,197,94,.65);background:rgba(34,197,94,.1)}.vdu-step.is-done:after{content:"✓";color:#4ade80;font-size:21px}.vdu-step-status{margin-left:auto;color:#c4b5fd;font-size:18px;font-weight:800}.vdu-step.is-checking .vdu-step-status{font-size:0;width:18px;height:18px;border:2px solid rgba(255,255,255,.25);border-top-color:#a78bfa;border-radius:50%;animation:vdu-spin .7s linear infinite}.vdu-step.is-checking{border-color:rgba(167,139,250,.7)}@keyframes vdu-spin{to{transform:rotate(360deg)}}.vdu-progress{height:9px;margin:10px 0 6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.vdu-progress span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .2s}.vdu-count{font-size:.9rem;font-weight:750;color:#fff!important}.vdg-main-button{display:block;width:100%;min-height:58px;margin-top:14px;padding:16px 22px;border:0;border-radius:14px;background:linear-gradient(100deg,#16a34a,#22c55e);color:#fff;font-size:1.08rem;font-weight:800;text-align:center;cursor:pointer;text-decoration:none}.vdg-main-button:disabled{opacity:.45;cursor:not-allowed}.vdg-note{font-size:.82rem!important}@media(min-width:560px){.vdu-actions{grid-template-columns:1fr 1fr}.vdu-step{min-height:66px}}';
  document.head.appendChild(style);
+ const allLinks=Array.isArray(item.downloadLinks)?item.downloadLinks.filter(v=>v&&typeof v.label==="string"&&/^https:\/\//i.test(String(v.url||""))):[];
+ const allLinksHost=document.createElement("div");allLinksHost.className="vdu-all-links";allLinksHost.hidden=true;
+ allLinksHost.style.cssText="display:grid;gap:10px;margin:16px 0";
+ allLinks.forEach(entry=>{const a=document.createElement("a");a.className="vdg-main-button";a.href=entry.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=entry.label+" ↗";allLinksHost.append(a)});
+ const showAllLinks=()=>{if(allLinks.length){link.hidden=true;allLinksHost.hidden=false;heading.textContent="Your Links are Ready";message.textContent="Choose the download link you need."}else{allLinksHost.hidden=true;link.hidden=!destinationUrl;if(destinationUrl){heading.textContent="Your Link is Ready";link.href=destinationUrl;link.textContent="Get Your Link ↗"}}};
  const shield=document.createElement("div");shield.className="vdu-shield";shield.textContent="✓";shield.setAttribute("aria-hidden","true");
  const heading=document.createElement("h2");heading.textContent="Complete Steps to Unlock";
  const timer=document.createElement("div");timer.className="vdg-timer";timer.setAttribute("aria-live","polite");
@@ -90,7 +95,7 @@ async function showViewDetailsGate(finalUrl,item={}){
  const count=document.createElement("p");count.className="vdu-count";count.textContent="Steps Completed 0/0";count.hidden=true;
  const progress=document.createElement("div");progress.className="vdu-progress";progress.hidden=true;
  const progressFill=document.createElement("span");progress.append(progressFill);
- host.append(shield,heading,timer,message,action,tasksHost,count,progress);link.parentNode.insertBefore(host,link);
+ host.append(shield,heading,timer,message,action,tasksHost,count,progress,allLinksHost);link.parentNode.insertBefore(host,link);
  let config={enabled:true,timerMinutes:1,tasks:[]};
  try{if(window.hubCloud?.ready){const snap=await hubCloud.db.collection("siteConfig").doc("public").get();const saved=snap.exists?snap.data()?.viewDetailsGate:null;if(saved&&typeof saved==="object")config={...config,...saved}}}catch(e){console.warn("View Details unlock settings unavailable:",e)}
  // Link Management System actions are the site-wide default. Per-download gate settings remain higher priority.
@@ -136,15 +141,15 @@ async function showViewDetailsGate(finalUrl,item={}){
   function updateProgress(){
    const done=completed.size,total=tasks.length;count.textContent="Steps Completed "+done+"/"+total;progressFill.style.width=(total?done/total*100:100)+"%";
    if(done===total){
-    heading.textContent=destinationUrl?"Your Link is Ready":"Download Link Not Set";
-    if(destinationUrl){message.textContent="All steps completed. Your download is unlocked.";link.hidden=false;link.href=destinationUrl;link.textContent="Get Your Link ↗";link.scrollIntoView({behavior:"smooth",block:"nearest"})}
-    else{message.textContent="All steps completed, but the admin has not set a final download URL. Please contact the site admin.";link.hidden=true;link.removeAttribute("href")}
+    message.textContent="All steps completed. Your download is unlocked.";showAllLinks();
+    if(!allLinks.length&&!destinationUrl){message.textContent="All steps completed, but the admin has not set a final download URL. Please contact the site admin.";link.hidden=true;link.removeAttribute("href")}
+    (allLinks.length?allLinksHost:link).scrollIntoView({behavior:"smooth",block:"nearest"});
    }
   }
   updateProgress();
  };
  let started=0,interval=null;
- const beginSteps=()=>{timer.hidden=true;action.hidden=true;if(tasks.length)showSteps();else if(destinationUrl){heading.textContent="Your Link is Ready";message.textContent="";link.hidden=false;link.href=destinationUrl;link.textContent="Get Your Link ↗"}else{heading.textContent="Download Link Not Set";message.textContent="The admin has not set a final download URL yet.";link.hidden=true;link.removeAttribute("href")}};
+ const beginSteps=()=>{timer.hidden=true;action.hidden=true;if(tasks.length)showSteps();else if(allLinks.length){message.textContent="Choose the download link you need.";showAllLinks()}else if(destinationUrl){heading.textContent="Your Link is Ready";message.textContent="";link.hidden=false;link.href=destinationUrl;link.textContent="Get Your Link ↗"}else{heading.textContent="Download Link Not Set";message.textContent="The admin has not set a final download URL yet.";link.hidden=true;link.removeAttribute("href")}};
  const timer1Enabled=config.enabled!==false,timer2Enabled=config.timer2Enabled===true;
  const getSeconds=value=>Math.min(600,Math.max(1,Math.round(Number(value)*60)||60));
  let nextStage=null;
