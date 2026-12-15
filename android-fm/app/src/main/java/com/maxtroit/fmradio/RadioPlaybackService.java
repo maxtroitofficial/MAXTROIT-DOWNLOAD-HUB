@@ -19,6 +19,7 @@ import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
 import androidx.media3.session.SessionCommand;
 import androidx.media3.session.SessionResult;
+import androidx.media3.session.SessionCommands;
 
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -49,8 +50,13 @@ public class RadioPlaybackService extends MediaSessionService {
   });
   MediaSession.Callback callback=new MediaSession.Callback(){
    @Override public MediaSession.ConnectionResult onConnect(MediaSession mediaSession,MediaSession.ControllerInfo controller){
-    MediaSession.ConnectionResult accepted=new MediaSession.ConnectionResult.AcceptedResultBuilder(mediaSession).build();
-    return accepted;
+    SessionCommands commands=MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+      .buildUpon().add(stopCommand).build();
+    return new MediaSession.ConnectionResult.AcceptedResultBuilder(mediaSession,controller)
+      .setAvailableSessionCommands(commands)
+      .setCustomLayout(Collections.singletonList(new CommandButton.Builder(CommandButton.ICON_STOP)
+       .setDisplayName("Stop FM").setSessionCommand(stopCommand).build()))
+      .build();
    }
    @Override public ListenableFuture<SessionResult> onCustomCommand(
       MediaSession mediaSession,MediaSession.ControllerInfo controller,
