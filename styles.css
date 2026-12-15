@@ -1389,3 +1389,8 @@ html[data-social-animation] .footer-social-links a:nth-child(3n){animation-delay
 /* Keep the small header logo inside its 42px brand tile on every reload. */
 #brand-mark{display:grid!important;place-items:center!important;overflow:hidden!important;visibility:visible!important;opacity:1!important}
 #brand-mark img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;box-sizing:border-box!important;padding:2px!important}
+
+
+/* Header logo reload fix: keep the uploaded image fitted inside the compact brand tile. */
+#brand-mark{display:grid!important;place-items:center!important;overflow:hidden!important}
+#brand-mark img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;box-sizing:border-box!important;padding:2px!important}
