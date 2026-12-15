@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1d">
+<title>FM Radio</title>
+<link rel="stylesheet" href="fm.css">
+<style>
+html,body{width:100%;height:100%;margin:0;background:#070b16;color:#f5f7ff;font-family:Arial,sans-serif}
+body{overflow:hidden}
+.fm-radio-screen{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) 14px calc(110px + env(safe-area-inset-bottom))}
+.fm-screen-header{padding-top:14px}
+.fm-back-button,.fm-screen-live{display:none!important}
+.fm-radio-kicker:after{content:" · FM RADIO APP"}
+.fm-radio-screen .fm-screen-content{padding-bottom:18px}
+.fm-mini-player{bottom:calc(8px + env(safe-area-inset-bottom));left:8px;right:8px}
+#fm-open-button,#fm-close-button{display:none!important}
+.fm-featured-station{margin-top:8px}
+</style>
+</head>
+<body>
+<button id="fm-open-button" type="button" hidden aria-label="Open FM Radio"></button>
+<section id="fm-radio-screen" class="fm-radio-screen" role="main" aria-labelledby="fm-screen-title">
+<header class="fm-screen-header">
+<button id="fm-close-button" type="button" hidden>Close</button>
+<div><span class="fm-radio-kicker">MAXTROIT OFFICIAL · LIVE</span><h2 id="fm-screen-title">FM Radio</h2></div>
+<span class="fm-screen-live"><i></i> LIVE RADIO</span>
+</header>
+<div class="fm-screen-content">
+<section class="fm-featured-station" aria-label="Now playing station">
+<div class="fm-featured-top"><span class="fm-featured-badge">ON AIR</span><span class="fm-featured-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+<div class="fm-radio-dial" aria-hidden="true"><span class="fm-dial-ring"></span><span class="fm-dial-center"><svg viewBox="0 0 64 64"><path d="M13 21h38v30H13zM18 16l28-8M21 27h22M21 33h22M21 39h10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="43" cy="42" r="4" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></span></div>
+<p class="fm-featured-label">NOW PLAYING</p>
+<h3 id="fm-featured-name">FM Rainbow Lucknow</h3>
+<p id="fm-featured-meta">100.7 MHz · Hindi, Urdu</p>
+<p id="fm-featured-status" role="status">Ready to connect</p>
+<button id="fm-featured-play" class="fm-featured-play" type="button"><span aria-hidden="true">▶</span> PLAY RADIO</button>
+</section>
+<div class="fm-radio-tools"><input id="fm-search" type="search" placeholder="Search radio stations..." aria-label="Search radio stations"><select id="fm-category" aria-label="Filter radio stations"><option value="">All stations</option></select></div>
+<div class="fm-station-heading"><h3>All Radio Stations</h3><span id="fm-station-count">Loading…</span></div>
+<div id="fm-station-list" class="fm-station-list"></div>
+<p id="fm-empty" class="fm-radio-empty">Radio stations load ho rahe hain…</p>
+</div>
+</section>
+<aside id="fm-mini-player" class="fm-mini-player" hidden aria-label="FM Radio player">
+<div class="fm-player-info"><strong id="fm-now-name">Select a radio station</strong><small id="fm-now-meta"></small><span id="fm-player-status" class="fm-player-status" role="status">Ready</span></div>
+<div class="fm-player-controls"><button id="fm-play-toggle" type="button" aria-label="Play station">▶</button><button id="fm-stop" class="fm-stop" type="button" aria-label="Stop station">■</button><input id="fm-volume" type="range" min="0" max="100" value="100" aria-label="Radio volume"></div>
+<audio id="fm-audio" preload="none"></audio>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="fm.js"></script>
+</body>
+</html>
