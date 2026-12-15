@@ -13,7 +13,7 @@ if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLaten
 else if(isHls&&audio.canPlayType("application/vnd.apple.mpegurl")){audio.src=url;audio.addEventListener("loadedmetadata",start,{once:true});audio.load()}
 else if(isHls){setStatus("Is browser mein ye HLS stream supported nahi hai.");return}
 else{audio.src=url;audio.load();start()}}
-function playStation(station){stopSource();active=station;manualStop=false;retryCount=0;showPlayer(station);connectActive(playGeneration)}
+
 function setStatus(s){statusEl.textContent=s;if(featuredStatus)featuredStatus.textContent=s}
 function showPlayer(station){player.hidden=false;nameEl.textContent=station.name;metaEl.textContent=[station.frequency,station.language,station.category].filter(Boolean).join(" · ");if(featuredName)featuredName.textContent=station.name;if(featuredMeta)featuredMeta.textContent=[station.frequency,station.language].filter(Boolean).join(" · ");setStatus("Connecting…")}
 function playStation(station){const url=validUrl(station.url);if(!url){setStatus("Station URL invalid hai.");return}
