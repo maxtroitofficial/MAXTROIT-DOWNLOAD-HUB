@@ -102,7 +102,7 @@ async function showViewDetailsGate(finalUrl,item={}){
  const count=document.createElement("p");count.className="vdu-count";count.textContent="Steps Completed 0/0";count.hidden=true;
  const progress=document.createElement("div");progress.className="vdu-progress";progress.hidden=true;
  const progressFill=document.createElement("span");progress.append(progressFill);
- host.append(shield,heading,timer,message,action,tasksHost,count,progress,originalLinkHost,allLinksHost);link.parentNode.insertBefore(host,link);
+ host.append(shield,heading,timer,message,action,tasksHost,count,progress,originalLinkHost,allLinksHost);const pageMain=document.querySelector("main")||document.body;pageMain.append(host);
  let config={enabled:true,timerMinutes:1,tasks:[]};
  try{if(window.hubCloud?.ready){const snap=await hubCloud.db.collection("siteConfig").doc("public").get();const saved=snap.exists?snap.data()?.viewDetailsGate:null;if(saved&&typeof saved==="object")config={...config,...saved}}}catch(e){console.warn("View Details unlock settings unavailable:",e)}
  // Link Management System actions are the site-wide default. Per-download gate settings remain higher priority.
@@ -161,7 +161,7 @@ async function showViewDetailsGate(finalUrl,item={}){
   updateProgress();
  };
  let started=0,interval=null;
- const beginSteps=()=>{timer.hidden=true;action.hidden=true;if(tasks.length)showSteps();else if(allLinks.length||destinationUrl){message.textContent="Choose the download link you need.";showAllLinks()}else{heading.textContent="Download Link Not Set";message.textContent="The admin has not set any download URLs yet.";link.hidden=true;link.removeAttribute("href")}};
+ const beginSteps=async()=>{timer.hidden=true;action.hidden=true;if(tasks.length){showSteps();return;}message.textContent="Loading your download links…";await showAllLinks();const hasExtras=allLinksHost.querySelectorAll("a.vdu-download-link").length>0;if(!destinationUrl&&!hasExtras){heading.textContent="Download Link Not Set";message.textContent="No download URLs were found for this post. Please check the saved links in Admin Panel.";link.hidden=true;link.removeAttribute("href")}else{heading.textContent="Your Links are Ready";message.textContent="Choose the download link you need."}};
  const timer1Enabled=config.enabled!==false,timer2Enabled=config.timer2Enabled===true;
  const getSeconds=value=>Math.min(600,Math.max(1,Math.round(Number(value)*60)||60));
  let nextStage=null;
