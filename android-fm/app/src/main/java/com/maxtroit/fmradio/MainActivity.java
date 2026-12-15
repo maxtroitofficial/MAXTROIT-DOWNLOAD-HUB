@@ -44,7 +44,11 @@ public class MainActivity extends Activity {
     i.putExtra(RadioPlaybackService.EXTRA_URL,u.toString());
     i.putExtra(RadioPlaybackService.EXTRA_TITLE,title==null?"FM Radio":title);
     i.putExtra(RadioPlaybackService.EXTRA_SUBTITLE,subtitle==null?"":subtitle);
-    androidx.core.content.ContextCompat.startForegroundService(MainActivity.this,i);
+    // The bridge is invoked by a visible Activity after the user's Play tap.
+    // Start as a normal service; MediaSessionService promotes itself when playback begins.
+    // This avoids Android 16's short startForegroundService() promotion deadline
+    // while ExoPlayer is still preparing a slow radio stream.
+    MainActivity.this.startService(i);
    } catch(Exception e) { Log.e(TAG,"Could not start radio service",e); }
   }
   @JavascriptInterface public void pause() {
