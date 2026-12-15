@@ -89,6 +89,14 @@ function init(){
  const save=$("#as-save");if(save)save.textContent="Save Draft";
  const publish=$("#as-publish");if(publish)publish.textContent="Publish to User Panel";
  const reload=$("#as-reload");if(reload)reload.textContent="Refresh Library";
+ const libraryTitle=[...secondCard?.querySelectorAll("h3")||[]].find(h=>/Animation Library/i.test(h.textContent));
+ if(libraryTitle){
+  const searchBox=$("#as-search"),library=$("#as-library"),note=library?.nextElementSibling;
+  const d=details("My Animation Library",false);
+  libraryTitle.before(d);
+  [searchBox,library,note].forEach(node=>{if(node)d.appendChild(node)});
+  libraryTitle.remove();
+ }
  const newBtn=$("#as-new");if(newBtn)newBtn.textContent="＋ New Animation";
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
