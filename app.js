@@ -222,6 +222,57 @@ function applySeasonalEffects(settings){
   ctx.save();ctx.globalAlpha=Math.max(0,.8-phase*.22);ctx.strokeStyle=color;ctx.lineWidth=2;ctx.shadowColor=color;ctx.shadowBlur=12;
   for(let k=0;k<12;k++){const a=k*Math.PI/6,rr=r*(.45+phase*.28);ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.18,y+Math.sin(a)*r*.18);ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);ctx.stroke()}ctx.restore();
  };
+
+ const drawChristmasScene=(originX,baseY,scale)=>{
+  ctx.save();ctx.translate(originX,baseY);ctx.scale(scale,scale);
+  // Moonlit, softly glowing flight trail.
+  ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle="#c8e9ff";ctx.lineWidth=3;ctx.setLineDash([5,10]);ctx.beginPath();ctx.moveTo(-20,18);ctx.quadraticCurveTo(-115,42,-195,8);ctx.stroke();ctx.restore();
+  // Draw two reindeer as a connected team, facing right.
+  const deer=(x,y,s)=>{
+   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+   ctx.fillStyle="#8b5737";ctx.strokeStyle="#70452f";ctx.lineWidth=3;ctx.lineCap="round";ctx.lineJoin="round";
+   // body, neck, head
+   ctx.beginPath();ctx.ellipse(0,0,27,13,0,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.moveTo(15,-5);ctx.quadraticCurveTo(22,-23,30,-26);ctx.lineTo(39,-22);ctx.quadraticCurveTo(35,-10,27,-5);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.ellipse(42,-25,10,8,-.25,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#2a1b18";ctx.beginPath();ctx.arc(45,-28,1.8,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#b86b5b";ctx.beginPath();ctx.ellipse(51,-22,4,2,0,0,Math.PI*2);ctx.fill();
+   // legs with a gentle running pose
+   ctx.strokeStyle="#70452f";ctx.lineWidth=4;
+   [[-16,8,-20,31],[-5,9,-2,31],[13,8,19,29],[23,5,31,26]].forEach(a=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(a[2],a[3]);ctx.stroke()});
+   // antlers
+   ctx.strokeStyle="#e8d5b5";ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(35,-31);ctx.lineTo(31,-44);ctx.lineTo(24,-50);ctx.moveTo(31,-44);ctx.lineTo(34,-53);ctx.moveTo(39,-31);ctx.lineTo(44,-43);ctx.lineTo(51,-48);ctx.moveTo(44,-43);ctx.lineTo(43,-52);ctx.stroke();
+   // red harness
+   ctx.strokeStyle="#b91c35";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-18,-8);ctx.lineTo(29,-12);ctx.stroke();
+   ctx.restore();
+  };
+  deer(-118,8,.78);deer(-55,0,.92);
+  // Reins connect the reindeer team to the sleigh.
+  ctx.save();ctx.strokeStyle="#d8bd8b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-25,-14);ctx.quadraticCurveTo(8,-38,42,-23);ctx.stroke();ctx.restore();
+  // Sleigh runners and curved body.
+  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+  ctx.strokeStyle="#e7c56e";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(33,38);ctx.quadraticCurveTo(92,54,143,36);ctx.quadraticCurveTo(157,31,159,18);ctx.stroke();
+  ctx.strokeStyle="#a91f32";ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(38,20);ctx.quadraticCurveTo(90,45,139,17);ctx.lineTo(157,-2);ctx.stroke();
+  ctx.fillStyle="#c9283e";ctx.strokeStyle="#7e1729";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,-4);ctx.quadraticCurveTo(75,13,116,2);ctx.lineTo(151,-14);ctx.lineTo(140,12);ctx.quadraticCurveTo(91,37,44,16);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle="#f5d17b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(45,0);ctx.quadraticCurveTo(89,20,137,-2);ctx.stroke();
+  ctx.restore();
+  // Santa seated in the sleigh: coat, face, beard, hat and belt.
+  ctx.save();ctx.translate(88,-36);
+  ctx.fillStyle="#c82338";ctx.beginPath();ctx.moveTo(-24,17);ctx.quadraticCurveTo(-26,-8,-7,-13);ctx.lineTo(19,-10);ctx.quadraticCurveTo(31,2,30,20);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(5,5,20,16,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#f2c39b";ctx.beginPath();ctx.arc(3,-20,16,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(-13,-15);ctx.quadraticCurveTo(-5,-28,5,-12);ctx.quadraticCurveTo(20,-25,20,-10);ctx.quadraticCurveTo(15,9,2,7);ctx.quadraticCurveTo(-13,5,-13,-15);ctx.fill();
+  ctx.fillStyle="#2b2020";ctx.beginPath();ctx.arc(-2,-22,1.6,0,Math.PI*2);ctx.arc(9,-22,1.6,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#8c3d30";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(4,-16,4,.2,Math.PI-.2);ctx.stroke();
+  ctx.fillStyle="#d82439";ctx.beginPath();ctx.moveTo(-13,-28);ctx.quadraticCurveTo(-12,-54,5,-53);ctx.quadraticCurveTo(23,-51,20,-27);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(4,-29,18,5,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(20,-49,5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#e3b94f";ctx.fillRect(-10,14,24,4);
+  ctx.restore();
+  // A few tiny sparkling stars around the travelling scene.
+  [[-168,-38],[5,-67],[166,-45]].forEach(([x,y],i)=>{ctx.save();ctx.globalAlpha=.55+.25*Math.sin(elapsed*.04+i);ctx.fillStyle="#ffe7a1";ctx.shadowColor="#ffe7a1";ctx.shadowBlur=9;ctx.beginPath();ctx.arc(x,y,2.4,0,Math.PI*2);ctx.fill();ctx.restore()});
+  ctx.restore();
+ };
  const draw=now=>{
   if(!canvas.isConnected){seasonalFrame=0;return}
   if(document.hidden){last=now;seasonalFrame=requestAnimationFrame(draw);return}
@@ -262,13 +313,12 @@ function applySeasonalEffects(settings){
    }
   });
   if(preset==="christmas"){
-   // Santa and his sleigh make a clear, slow pass across the upper sky.
-   const span=w+280,progress=(elapsed*1.05)%span,x=progress-140,y=Math.max(58,h*.17);
-   ctx.save();ctx.globalAlpha=.96;ctx.shadowColor="#fff";ctx.shadowBlur=9;
-   text("🦌 🦌",x-55,y,29);text("🛷",x+8,y,33);text("🎅",x+62,y-5,37);ctx.restore();
-   // A soft festive light garland at the top edge.
-   ctx.save();ctx.strokeStyle="rgba(255,220,130,.42)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(w*.5,36,w,8);ctx.stroke();
-   for(let x0=14;x0<w;x0+=34)glowDot(x0,13+Math.sin(x0*.03)*8,2.2,["#ff4d6d","#ffd166","#5eead4"][Math.floor(x0/34)%3],.8);ctx.restore();
+   const scale=Math.min(1,Math.max(.58,w/520));
+   const span=w+460,progress=(elapsed*.9)%span,x=progress-230,y=Math.max(100,Math.min(h*.22,170));
+   drawChristmasScene(x,y,scale);
+   // Warm festive garland, kept subtle so it does not cover page content.
+   ctx.save();ctx.strokeStyle="rgba(255,220,130,.38)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(w*.5,35,w,8);ctx.stroke();
+   for(let x0=14;x0<w;x0+=34)glowDot(x0,13+Math.sin(x0*.03)*8,2.2,["#ff4d6d","#ffd166","#5eead4"][Math.floor(x0/34)%3],.72);ctx.restore();
   }
   if(preset==="diwali"){
    text("🪔",Math.max(28,w*.12),h-44,32,.92);text("🪔",Math.min(w-28,w*.88),h-44,32,.92);
