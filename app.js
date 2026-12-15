@@ -111,7 +111,7 @@ function applyVisualEdits(edits){
   for(const [selector,patch] of Object.entries(current.elements||{})){
    if(!patch)continue;
    const el=resolve(selector,patch.__target);if(!el){missing++;continue;}/* Keep Admin Logo Settings as the source for logo content, but do not block legitimate Website Editor layout/style changes such as moving or resizing the logo. */const logoSelector="#brand-mark,#hero-logo-icon,#hero-art-logo,#hero-logo-badge,.brand-mark,.hero-logo";const protectedLogo=el.matches(logoSelector)||!!el.closest(logoSelector);const logoRegion=protectedLogo||!!el.querySelector(logoSelector);applied++;
-   if(!protectedLogo&&typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
+   if(typeof patch.text==="string"&&!el.matches("img,svg,video,canvas")&&el.children.length===0&&el.textContent!==patch.text)el.textContent=patch.text;
    if(!protectedLogo&&typeof patch.src==="string"){
     const image=el.matches("img")?el:el.querySelector?.("img");
     if(image&&image.getAttribute("src")!==patch.src)image.src=patch.src;
