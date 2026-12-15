@@ -35,7 +35,8 @@ assert.doesNotMatch(html,/id="dashboard|id="downloads-manager|id="appearance-set
 assert.match(app,/const \[publicResult,logoResult,visualResult\]=await Promise\.allSettled\(/);
 assert.match(app,/doc\("public"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("publicLogo"\)\.get\(\),hubCloud\.db\.collection\("siteConfig"\)\.doc\("visualEditor"\)\.get\(\)/);
 assert.match(app,/logoRemoved===true/);
-assert.match(app,/const configuredLogo=logoReadOk\?\(hasSavedLogo\?imageSrc\(logoConfig\.logo\):imageSrc\(x\.logo\)\):""/);\nassert.match(app,/const logo=logoRemoved\?"":\(logoReadOk\?configuredLogo:/);
+assert.match(app,/const configuredLogo=logoReadOk\?\(hasSavedLogo\?imageSrc\(logoConfig\.logo\):imageSrc\(x\.logo\)\):""/);
+assert.match(app,/const logo=logoRemoved\?"":\(logoReadOk\?configuredLogo:/);
 assert.match(admin,/logoRemoved:!finalLogo/);
 assert.match(publicHtml,/cachedBrandLogo/);
 assert.match(publicCss,/html:not\(\[data-cached-brand-logo="true"\]\) body\[data-brand-logo-pending="true"\]/);
