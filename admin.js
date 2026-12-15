@@ -17,7 +17,7 @@
    await editorFirestoreWait(()=>hubCloud.db.collection("siteConfig").doc("public").set({visualEditsUpdated:stamp},{merge:true}),"Public publish compatibility marker");
    const check=await editorFirestoreWait(()=>ref.get(),"Public publish verification"),saved=check.data()||{};
    if(saved.publishedUpdatedAt!==stamp||stableJson(saved.publishedVisualEdits)!==stableJson(savedDraft.draft))throw Error("Public publish verification failed. Saved data match nahi hua.");
-   visualPublishDirty=false;buttons();say("PUBLISH SAVED: Changes Firestore mein publish aur verify ho gaye. Naya edit karne tak Publish button disabled rahega.");
+   visualPublishDirty=false;buttons();say("PUBLISH SAVED: Changes Firestore mein publish aur verify ho gaye. Preview ab naye published version ke saath reload ho raha hai.");refresh();
   }else{
    // Saving a draft must never consume the pending public publish action.
    // Keep Publish enabled until the published document is successfully verified.
