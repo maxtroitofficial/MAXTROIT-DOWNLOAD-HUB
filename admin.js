@@ -424,4 +424,55 @@ $("#flash-logo-open-editor")?.addEventListener("click",()=>$("#flash-editor-tab"
  });
 })();
 
+
+/* Admin-only Seasonal & Festival Effects Manager. */
+(function(){
+ const $=s=>document.querySelector(s),panel=$("#seasonal-effects-panel"),tab=$("#seasonal-effects-tab");
+ if(!panel||!tab)return;
+ const preview=document.querySelector(".preview-area"),dock=document.querySelector(".tool-dock");
+ const otherPanels=["#logo-settings-panel","#flash-editor-panel","#design-studio","#fm-admin","#social-admin","#seo-settings-panel"];
+ function closeSeasonal(){
+  panel.hidden=true;if(preview)preview.hidden=false;if(dock)dock.hidden=false;
+  document.body.classList.remove("seasonal-effects-workspace");tab.setAttribute("aria-pressed","false");
+ }
+ async function loadSeasonal(){
+  const out=$("#seasonal-status");out.textContent="Seasonal effect settings load ho rahi hain…";
+  try{
+   const snap=await hubCloud.db.collection("siteConfig").doc("public").get(),cfg=(snap.data()||{}).seasonalEffects||{};
+   $("#seasonal-enabled").checked=cfg.enabled===true;
+   $("#seasonal-preset").value=["winter","christmas","holi","diwali","eid","sankranti","independence","newyear","valentines"].includes(cfg.preset)?cfg.preset:"winter";
+   $("#seasonal-intensity").value=["low","medium","high"].includes(cfg.intensity)?cfg.intensity:"medium";
+   out.textContent=cfg.enabled===true?"Saved effect ON hai: "+$("#seasonal-preset").selectedOptions[0].textContent:"Effect OFF hai. Admin ON karke Save karein.";
+  }catch(e){out.textContent="Settings load nahi hui: "+(e.code?e.code+" — ":"")+(e.message||e)}
+ }
+ tab.addEventListener("click",()=>{
+  const open=panel.hidden;if(!open){closeSeasonal();return}
+  panel.hidden=false;if(preview)preview.hidden=true;if(dock)dock.hidden=true;
+  otherPanels.forEach(s=>{const el=$(s);if(el)el.hidden=true});
+  document.body.classList.add("seasonal-effects-workspace");tab.setAttribute("aria-pressed","true");
+  ["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab","seo-settings-tab"].forEach(id=>{const el=$("#"+id);if(el)el.setAttribute("aria-pressed","false")});
+  loadSeasonal();
+ });
+ ["flash-editor-tab","fm-admin-tab","downloads-admin-tab","logo-settings-tab","design-studio-tab","analytics-admin-tab","social-admin-tab","seo-settings-tab","open-advanced-builder"].forEach(id=>{
+  $("#"+id)?.addEventListener("click",()=>{if(!panel.hidden)closeSeasonal()},true);
+ });
+ $("#seasonal-reload").addEventListener("click",loadSeasonal);
+ $("#seasonal-save").addEventListener("click",async()=>{
+  const button=$("#seasonal-save"),out=$("#seasonal-status");
+  if(!window.hubCloud?.ready||!hubCloud.db||!hubCloud.auth){out.textContent="Firebase ready nahi hai. Refresh karke dobara try karein.";return}
+  if(!authOk(hubCloud.auth.currentUser)){out.textContent="Admin login required.";return}
+  const cfg={enabled:$("#seasonal-enabled").checked,preset:$("#seasonal-preset").value,intensity:$("#seasonal-intensity").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  button.disabled=true;out.textContent="Seasonal settings save ho rahi hain…";
+  try{
+   const ref=hubCloud.db.collection("siteConfig").doc("public");
+   await ref.set({seasonalEffects:cfg},{merge:true});
+   const check=await ref.get(),saved=(check.data()||{}).seasonalEffects||{};
+   if(saved.enabled!==cfg.enabled||saved.preset!==cfg.preset||saved.intensity!==cfg.intensity)throw Error("Save verification match nahi hua.");
+   out.textContent=(cfg.enabled?"ON · ":"OFF · ")+$("#seasonal-preset").selectedOptions[0].textContent+" save aur verify ho gaya. Public page refresh/live update hoga.";
+   if(frame?.contentWindow)frame.contentWindow.location.reload();
+  }catch(e){out.textContent="Save failed: "+(e.code?e.code+" — ":"")+(e.message||e)}
+  finally{button.disabled=false}
+ });
+})();
+
 })();
