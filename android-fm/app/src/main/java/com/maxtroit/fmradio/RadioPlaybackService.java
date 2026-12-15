@@ -14,6 +14,7 @@ import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.session.CommandButton;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
@@ -39,7 +40,9 @@ public class RadioPlaybackService extends MediaSessionService {
 
  @Override public void onCreate() {
   super.onCreate();
-  player=new ExoPlayer.Builder(this).build();
+  DefaultLoadControl loadControl=new DefaultLoadControl.Builder()
+    .setBufferDurationsMs(5000,15000,1000,2500).build();
+  player=new ExoPlayer.Builder(this).setLoadControl(loadControl).build();
   player.setAudioAttributes(new AudioAttributes.Builder()
     .setUsage(C.USAGE_MEDIA)
     .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),true);
