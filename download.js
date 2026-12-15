@@ -65,7 +65,7 @@ function previewEmbedUrl(raw){try{const u=new URL(raw);if(u.protocol!=="https:")
   await showDownloadPreview(item);
   description.textContent=item.description||"";
   link.href=parsed.href;
-  link.hidden=true;
+  link.hidden=true;link.style.display="none";
   document.title=(item.title||"Download")+" · MAXTROIT OFFICIAL";
   await showViewDetailsGate(parsed.href,item);
  }catch(e){
@@ -83,9 +83,9 @@ async function showViewDetailsGate(finalUrl,item={}){
  document.head.appendChild(style);
  const allLinks=Array.isArray(item.downloadLinks)?item.downloadLinks.filter(v=>v&&typeof v.label==="string"&&/^https:\/\//i.test(String(v.url||""))):[];
  const allLinksHost=document.createElement("div");allLinksHost.className="vdu-all-links";allLinksHost.hidden=true;
- allLinksHost.style.cssText="display:grid;gap:10px;margin:16px 0";
+ allLinksHost.style.cssText="display:none;gap:10px;margin:16px 0";
  allLinks.forEach(entry=>{const a=document.createElement("a");a.className="vdg-main-button";a.href=entry.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=entry.label+" ↗";allLinksHost.append(a)});
- const showAllLinks=()=>{if(allLinks.length){link.hidden=true;allLinksHost.hidden=false;heading.textContent="Your Links are Ready";message.textContent="Choose the download link you need."}else{allLinksHost.hidden=true;link.hidden=!destinationUrl;if(destinationUrl){heading.textContent="Your Link is Ready";link.href=destinationUrl;link.textContent="Get Your Link ↗"}}};
+ const showAllLinks=()=>{if(allLinks.length){link.hidden=true;link.style.display="none";allLinksHost.hidden=false;allLinksHost.style.display="grid";heading.textContent="Your Links are Ready";message.textContent="Choose the download link you need."}else{allLinksHost.hidden=true;allLinksHost.style.display="none";link.hidden=!destinationUrl;link.style.display=destinationUrl?"block":"none";if(destinationUrl){heading.textContent="Your Link is Ready";link.href=destinationUrl;link.textContent="Get Your Link ↗"}}};
  const shield=document.createElement("div");shield.className="vdu-shield";shield.textContent="✓";shield.setAttribute("aria-hidden","true");
  const heading=document.createElement("h2");heading.textContent="Complete Steps to Unlock";
  const timer=document.createElement("div");timer.className="vdg-timer";timer.setAttribute("aria-live","polite");
