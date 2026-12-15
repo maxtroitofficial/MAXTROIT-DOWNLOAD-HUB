@@ -52,10 +52,14 @@ public class RadioPlaybackService extends MediaSessionService {
    @Override public MediaSession.ConnectionResult onConnect(MediaSession mediaSession,MediaSession.ControllerInfo controller){
     SessionCommands commands=MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
       .buildUpon().add(stopCommand).build();
+    CommandButton stopButton=new CommandButton.Builder(CommandButton.ICON_STOP)
+      .setDisplayName("Stop FM")
+      .setSessionCommand(stopCommand)
+      .setSlots(new int[]{CommandButton.SLOT_OVERFLOW})
+      .build();
     return new MediaSession.ConnectionResult.AcceptedResultBuilder(mediaSession)
       .setAvailableSessionCommands(commands)
-      .setCustomLayout(Collections.singletonList(new CommandButton.Builder(CommandButton.ICON_STOP)
-       .setDisplayName("Stop FM").setSessionCommand(stopCommand).build()))
+      .setMediaButtonPreferences(Collections.singletonList(stopButton))
       .build();
    }
    @Override public ListenableFuture<SessionResult> onCustomCommand(
@@ -68,12 +72,15 @@ public class RadioPlaybackService extends MediaSessionService {
     return Futures.immediateFuture(new SessionResult(SessionResult.RESULT_ERROR_NOT_SUPPORTED));
    }
   };
-  session=new MediaSession.Builder(this,player).setCallback(callback).build();
   CommandButton stopButton=new CommandButton.Builder(CommandButton.ICON_STOP)
     .setDisplayName("Stop FM")
     .setSessionCommand(stopCommand)
+    .setSlots(new int[]{CommandButton.SLOT_OVERFLOW})
     .build();
-  session.setCustomLayout(Collections.singletonList(stopButton));
+  session=new MediaSession.Builder(this,player)
+    .setCallback(callback)
+    .setMediaButtonPreferences(Collections.singletonList(stopButton))
+    .build();
  }
 
  private void stopPlayback(){
