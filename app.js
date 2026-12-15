@@ -258,7 +258,7 @@ function applySeasonalEffects(settings){
   ctx.strokeStyle="#f5d17b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(45,0);ctx.quadraticCurveTo(89,20,137,-2);ctx.stroke();
   ctx.restore();
   // Santa seated in the sleigh: coat, face, beard, hat and belt.
-  ctx.save();ctx.translate(88,-36);
+  ctx.save();ctx.translate(88,-7);
   ctx.fillStyle="#c82338";ctx.beginPath();ctx.moveTo(-24,17);ctx.quadraticCurveTo(-26,-8,-7,-13);ctx.lineTo(19,-10);ctx.quadraticCurveTo(31,2,30,20);ctx.closePath();ctx.fill();
   ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(5,5,20,16,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#f2c39b";ctx.beginPath();ctx.arc(3,-20,16,0,Math.PI*2);ctx.fill();
@@ -269,6 +269,10 @@ function applySeasonalEffects(settings){
   ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(4,-29,18,5,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(20,-49,5,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#e3b94f";ctx.fillRect(-10,14,24,4);
   ctx.restore();
+  // Foreground sleigh rim overlaps Santa's lower coat so he visibly sits inside it.
+  ctx.save();ctx.strokeStyle="#8f1729";ctx.lineWidth=9;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(48,-1);ctx.quadraticCurveTo(91,17,137,-3);ctx.stroke();
+  ctx.strokeStyle="#f1c96e";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(50,-4);ctx.quadraticCurveTo(91,12,135,-6);ctx.stroke();ctx.restore();
   // A few tiny sparkling stars around the travelling scene.
   [[-168,-38],[5,-67],[166,-45]].forEach(([x,y],i)=>{ctx.save();ctx.globalAlpha=.55+.25*Math.sin(elapsed*.04+i);ctx.fillStyle="#ffe7a1";ctx.shadowColor="#ffe7a1";ctx.shadowBlur=9;ctx.beginPath();ctx.arc(x,y,2.4,0,Math.PI*2);ctx.fill();ctx.restore()});
   ctx.restore();
