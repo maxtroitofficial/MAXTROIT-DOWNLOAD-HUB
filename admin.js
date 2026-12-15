@@ -455,9 +455,6 @@ $("#flash-logo-open-editor")?.addEventListener("click",()=>$("#flash-editor-tab"
  $("#as-search").addEventListener("input",render);
  $("#as-library").addEventListener("click",async e=>{const edit=e.target.closest("[data-as-edit]"),toggle=e.target.closest("[data-as-toggle]");if(edit){const x=items.find(v=>v.id===edit.dataset.asEdit);loadItem(x);status.textContent="Editing: "+x.name}else if(toggle){const x=items.find(v=>v.id===toggle.dataset.asToggle);if(!x)return;x.enabled=!x.enabled;try{await hubCloud.db.collection("siteConfig").doc("public").set({animationStudio:{enabled:studioEnabled,items,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}},{merge:true});render();status.textContent=x.enabled?"Animation enabled.":"Animation disabled."}catch(err){x.enabled=!x.enabled;status.textContent="Update failed: "+(err.message||err)}}});
  document.querySelectorAll("[data-as-place]").forEach(b=>b.addEventListener("click",()=>{set("placement",b.dataset.asPlace);const p=b.dataset.asPlace;if(p==="top"){set("x",50);set("y",5);set("width",100)}if(p==="bottom"){set("x",50);set("y",95);set("width",100)}if(p==="left"){set("x",3);set("y",50);set("width",30)}if(p==="right"){set("x",97);set("y",50);set("width",30)}if(p==="corners"||p==="fullscreen"||p==="background"){set("x",50);set("y",50);set("width",100)}}));
-})();
-
-
  const layerState=new Map(),undoStack=[],redoStack=[];
  function layersFor(id){if(!layerState.has(id))layerState.set(id,[{id:"layer_bg",name:"Background / ambience",visible:true,locked:false,start:0,end:8},{id:"layer_main",name:"Main animation",visible:true,locked:false,start:0,end:8},{id:"layer_fg",name:"Foreground decoration",visible:true,locked:false,start:0,end:8}]);return layerState.get(id)}
  function snapshot(){const x=current();undoStack.push(JSON.stringify({form:collect(),layers:x?layersFor(x.id):[]}));if(undoStack.length>30)undoStack.shift();redoStack.length=0}
