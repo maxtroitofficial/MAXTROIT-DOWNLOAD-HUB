@@ -1,0 +1,28 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.maxtroit.fmradio"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.maxtroit.fmradio"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+}
+
+tasks.register("syncFmWebAssets", Sync) {
+    from(rootProject.projectDir.parentFile) {
+        include "fm-app.html", "fm.js", "fm.css"
+    }
+    into(layout.projectDirectory.dir("src/main/assets"))
+}
+tasks.named("preBuild").configure {
+    dependsOn("syncFmWebAssets")
+}
