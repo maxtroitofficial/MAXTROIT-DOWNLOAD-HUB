@@ -121,6 +121,39 @@ public class MainActivity extends Activity {
   box.addView(reload);setContentView(box);
  }
 
+
+ private void logLifecycle(String event) {
+  String line=System.currentTimeMillis()+" "+event+" sdk="+Build.VERSION.SDK_INT+" model="+Build.MODEL+"\\n";
+  File file=new File(getFilesDir(),"fm-lifecycle.log");
+  try {
+   java.io.FileOutputStream out=new java.io.FileOutputStream(file,true);
+   out.write(line.getBytes(java.nio.charset.StandardCharsets.UTF_8));out.close();
+   if(file.length()>24576) {
+    byte[] data=new byte[(int)Math.min(file.length(),12288)];
+    java.io.RandomAccessFile raf=new java.io.RandomAccessFile(file,"r");
+    raf.seek(Math.max(0,file.length()-data.length));raf.readFully(data);raf.close();
+    java.io.FileOutputStream trim=new java.io.FileOutputStream(file,false);trim.write(data);trim.close();
+   }
+  } catch(Exception e) { Log.e(TAG,"Could not write lifecycle log",e); }
+ }
+
+ private void showPreviousCrashIfAny() {
+  File file=new File(getFilesDir(),"fm-crash.log");
+  if(!file.exists()||file.length()==0)return;
+  try {
+   java.io.FileInputStream in=new java.io.FileInputStream(file);
+   byte[] bytes=new byte[(int)Math.min(file.length(),48000)];
+   int n=in.read(bytes);in.close();
+   final String report=new String(bytes,0,Math.max(0,n),java.nio.charset.StandardCharsets.UTF_8);
+   new AlertDialog.Builder(this).setTitle("Previous FM error report")
+    .setMessage(report).setPositiveButton("Copy report",(d,w)->{
+     ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+     if(cm!=null)cm.setPrimaryClip(ClipData.newPlainText("FM crash report",report));
+    }).setNegativeButton("Close",null).show();
+   file.delete();
+  } catch(Exception e) { Log.e(TAG,"Could not read previous crash report",e); }
+ }
+
  @Override public void onBackPressed() {
   if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();
  }
