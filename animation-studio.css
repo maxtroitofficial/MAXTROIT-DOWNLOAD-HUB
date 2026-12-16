@@ -34,3 +34,12 @@
 }
 /* Upload-only Animation Studio: remove built-in demo presets */
 .as-upload-hint{margin:8px 0;padding:10px 12px;border:1px dashed var(--as-border,#39445d);border-radius:12px;color:var(--as-muted,#aeb8cc);font-size:13px;line-height:1.45}
+
+.as-controls-extra{padding-top:2px}
+.as-controls-extra label{min-width:0}
+@keyframes as-motion-float{from{margin-top:-12px}to{margin-top:12px}}
+@keyframes as-motion-drift{from{margin-left:-16px}to{margin-left:16px}}
+@keyframes as-motion-spin{from{filter:hue-rotate(0)}to{filter:hue-rotate(90deg)}}
+@keyframes as-motion-pulse{from{filter:brightness(.8)}to{filter:brightness(1.3)}}
+@keyframes as-motion-sway{from{margin-left:-8px}to{margin-left:8px}}
+@media(max-width:700px){.as-controls-extra{grid-template-columns:repeat(2,minmax(0,1fr))!important}.as-controls-extra label{font-size:10px}.as-controls-extra select{font-size:10px}}
