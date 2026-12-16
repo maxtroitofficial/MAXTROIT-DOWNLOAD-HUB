@@ -182,12 +182,12 @@ function applyHeroArtwork(config){
 let seasonalFrame=0,seasonalCanvas=null,seasonalResizeHandler=null;
 function applySeasonalEffects(settings){
  const cfg=settings&&typeof settings==="object"?settings:{};
- const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches&&!cfg.preview;
  const presetName=String(cfg.preset||"").toLowerCase();
  const today=new Date(),month=today.getMonth(),day=today.getDate();
  const christmasWindow=month===11&&day>=20&&day<=26;
  const withinSchedule=(!cfg.startAt||!Number.isFinite(Date.parse(cfg.startAt))||Date.now()>=Date.parse(cfg.startAt))&&(!cfg.endAt||!Number.isFinite(Date.parse(cfg.endAt))||Date.now()<=Date.parse(cfg.endAt));
- if(cfg.enabled!==true||reduced||!withinSchedule||(presetName==="christmas"&&!christmasWindow)){
+ if(cfg.enabled!==true||reduced||(!cfg.preview&&!withinSchedule)||(!cfg.preview&&presetName==="christmas"&&!christmasWindow)){
   if(seasonalFrame)cancelAnimationFrame(seasonalFrame);seasonalFrame=0;
   if(seasonalCanvas)seasonalCanvas.remove();seasonalCanvas=null;
   if(seasonalResizeHandler){removeEventListener("resize",seasonalResizeHandler);seasonalResizeHandler=null}
@@ -344,6 +344,8 @@ function applySeasonalEffects(settings){
  if(seasonalFrame)cancelAnimationFrame(seasonalFrame);
  seasonalFrame=requestAnimationFrame(draw);
 }
+window.__MAXTROIT_PREVIEW_SEASONAL_EFFECTS=(preset,intensity="medium")=>applySeasonalEffects({enabled:true,preview:true,preset,intensity});
+window.__MAXTROIT_STOP_SEASONAL_PREVIEW=()=>applySeasonalEffects({enabled:false,preview:true});
 /* Public renderer for admin-published Animation Studio assets. Only raster images and video are rendered; no uploaded code is executed. */
 function applyPublishedAnimationStudio(items){
  document.querySelectorAll("[data-mydh-published-animation]").forEach(n=>n.remove());
