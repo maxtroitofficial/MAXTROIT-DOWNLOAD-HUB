@@ -32,7 +32,7 @@ public class RadioPlaybackService extends MediaSessionService {
  public static final String ACTION_PLAY="com.maxtroit.fmradio.PLAY";
  public static final String ACTION_PAUSE="com.maxtroit.fmradio.PAUSE";
  public static final String ACTION_STOP="com.maxtroit.fmradio.STOP";
- public static final String EXTRA_URL="radio_url", EXTRA_TITLE="radio_title", EXTRA_SUBTITLE="radio_subtitle", EXTRA_TARGET_LATENCY_MS="radio_target_latency_ms";
+ public static final String EXTRA_URL="radio_url", EXTRA_TITLE="radio_title", EXTRA_SUBTITLE="radio_subtitle";
  private static final String COMMAND_STOP="com.maxtroit.fmradio.MEDIA_STOP";
  private ExoPlayer player;
  private MediaSession session;
@@ -102,10 +102,7 @@ public class RadioPlaybackService extends MediaSessionService {
        .setTitle(intent.getStringExtra(EXTRA_TITLE))
        .setArtist(intent.getStringExtra(EXTRA_SUBTITLE))
        .build();
-      int targetLatencyMs=intent.getIntExtra(EXTRA_TARGET_LATENCY_MS,5000);
-      targetLatencyMs=Math.max(3000,Math.min(12000,targetLatencyMs));
-      MediaItem item=new MediaItem.Builder().setUri(Uri.parse(url)).setMediaMetadata(metadata)
-       .setLiveConfiguration(new MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(targetLatencyMs).build()).build();
+      MediaItem item=new MediaItem.Builder().setUri(Uri.parse(url)).setMediaMetadata(metadata).build();
       player.setMediaItem(item);
       player.prepare();
       player.play();
