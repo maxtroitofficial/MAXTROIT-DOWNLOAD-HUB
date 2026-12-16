@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
  private boolean rendererRecoveryAttempted=false;
 
  public final class RadioBridge {
-  @JavascriptInterface public void play(String url,String title,String subtitle,int targetLatencyMs) {
+  @JavascriptInterface public void play(String url,String title,String subtitle) {
    try {
     Uri u=Uri.parse(url==null?"":url);
     if(!"https".equalsIgnoreCase(u.getScheme())) return;
@@ -44,7 +44,6 @@ public class MainActivity extends Activity {
     i.putExtra(RadioPlaybackService.EXTRA_URL,u.toString());
     i.putExtra(RadioPlaybackService.EXTRA_TITLE,title==null?"FM Radio":title);
     i.putExtra(RadioPlaybackService.EXTRA_SUBTITLE,subtitle==null?"":subtitle);
-    i.putExtra(RadioPlaybackService.EXTRA_TARGET_LATENCY_MS,Math.max(3000,Math.min(12000,targetLatencyMs)));
     // The bridge is invoked by a visible Activity after the user's Play tap.
     // Start as a normal service; MediaSessionService promotes itself when playback begins.
     // This avoids Android 16's short startForegroundService() promotion deadline
