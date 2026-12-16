@@ -183,7 +183,11 @@ let seasonalFrame=0,seasonalCanvas=null,seasonalResizeHandler=null;
 function applySeasonalEffects(settings){
  const cfg=settings&&typeof settings==="object"?settings:{};
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(cfg.enabled!==true||reduced){
+ const presetName=String(cfg.preset||"").toLowerCase();
+ const today=new Date(),month=today.getMonth(),day=today.getDate();
+ const christmasWindow=month===11&&day>=20&&day<=26;
+ const withinSchedule=(!cfg.startAt||!Number.isFinite(Date.parse(cfg.startAt))||Date.now()>=Date.parse(cfg.startAt))&&(!cfg.endAt||!Number.isFinite(Date.parse(cfg.endAt))||Date.now()<=Date.parse(cfg.endAt));
+ if(cfg.enabled!==true||reduced||!withinSchedule||(presetName==="christmas"&&!christmasWindow)){
   if(seasonalFrame)cancelAnimationFrame(seasonalFrame);seasonalFrame=0;
   if(seasonalCanvas)seasonalCanvas.remove();seasonalCanvas=null;
   if(seasonalResizeHandler){removeEventListener("resize",seasonalResizeHandler);seasonalResizeHandler=null}
@@ -356,14 +360,14 @@ function applyHubCustomAnimations(config){
   const el=document.createElement(video?"video":"img");el.className="max-animation-studio-item";el.setAttribute("aria-hidden","true");el.dataset.animationId=String(item.id||"");
   if(video){el.muted=true;el.autoplay=true;el.loop=item.loop!==false;el.playsInline=true;el.preload="metadata";el.playbackRate=clamp(item.speed||100,25,300)/100}else{el.alt="";el.draggable=false}
   el.src=item.url;
-  const placement=item.placement||"top",x=clamp(item.x??50,0,100),y=clamp(item.y??5,0,100),width=clamp(item.width??100,5,100),opacity=clamp(item.opacity??100,5,100)/100;
+  const placement=item.placement||"top",x=clamp(item.x??50,0,100),y=clamp(item.y??5,0,100),width=clamp(item.width??100,5,100),height=clamp(item.height??45,5,100),opacity=clamp(item.opacity??100,5,100)/100;
   let left=x,top=y,transform="translate(-50%,-50%)";
   if(placement==="top"){left=50;top=clamp(item.y??5,0,30);transform="translate(-50%,0)"}
   else if(placement==="bottom"){left=50;top=clamp(item.y??95,70,100);transform="translate(-50%,-100%)"}
   else if(placement==="left"){left=clamp(item.x??3,0,25);top=y}
   else if(placement==="right"){left=clamp(item.x??97,75,100);top=y}
   else if(placement==="fullscreen"||placement==="background"){left=50;top=50;transform="translate(-50%,-50%)"}
-  el.style.cssText="position:fixed;left:"+left+"%;top:"+top+"%;width:"+width+"vw;max-width:100vw;height:auto;max-height:100vh;object-fit:contain;opacity:"+opacity+";pointer-events:none;user-select:none;transform:"+transform+" scale("+clamp(item.scale??100,10,250)/100+") rotate("+clamp(item.rotation||0,-180,180)+"deg) perspective(900px) rotateY("+clamp(item.depth||0,-60,60)+"deg);transform-origin:center;z-index:"+(item.layer==="back"||placement==="background"? "1":"80")+";filter:drop-shadow(0 0 "+clamp(item.glow||0,0,100)/10+"px rgba(255,220,130,.75));";
+  el.style.cssText="position:fixed;left:"+left+"%;top:"+top+"%;width:"+width+"vw;height:"+height+"vh;max-width:100vw;max-height:100vh;object-fit:contain;opacity:"+opacity+";pointer-events:none;user-select:none;transform:"+transform+" scale("+clamp(item.scale??100,10,250)/100+") rotate("+clamp(item.rotation||0,-180,180)+"deg) perspective(900px) rotateY("+clamp(item.depth||0,-60,60)+"deg);transform-origin:center;z-index:"+(item.layer==="back"||placement==="background"? "1":"80")+";filter:drop-shadow(0 0 "+clamp(item.glow||0,0,100)/10+"px rgba(255,220,130,.75));";
   if(placement==="corners"){el.style.left="0";el.style.top="0";el.style.width=Math.min(width,45)+"vw"}
   document.body.appendChild(el);nodes.push(el);
   if(video)el.play().catch(()=>{});
