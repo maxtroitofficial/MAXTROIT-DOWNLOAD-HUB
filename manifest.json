@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "MAXTROIT OFFICIAL",
-  "short_name": "MAXTROIT",
-  "description": "Official MAXTROIT destination for apps, games, downloads, tools and digital resources.",
+  "name": "MY DOWNLOAD HUB",
+  "short_name": "DOWNLOAD HUB",
+  "description": "MY DOWNLOAD HUB for downloads, apps, games, tools and digital resources.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
