@@ -56,7 +56,7 @@
    <div id="as-stage" class="as-stage"><div class="as-empty">Animation add karo<br><small>Yahin preview dikhega</small></div></div>
    <div class="as-timeline"><div class="as-track-label">TIMELINE</div><div class="as-track"><span id="as-track-bar"></span><i></i></div><span id="as-time-label">0s — Loop</span></div>
    <div class="as-controls">
-    <label>Position<select id="as-position"><option value="top">Top</option><option value="center">Center</option><option value="bottom">Bottom</option></select></label>
+    <label>Position<select id="as-position"><option value="top">Top</option><option value="center">Center</option><option value="bottom">Bottom</option><option value="custom">Custom / Drag</option></select></label>
     <label>Size <output id="as-size-value">100%</output><input id="as-size" type="range" min="20" max="180" value="100"></label>
     <label>Speed <output id="as-speed-value">1×</output><input id="as-speed" type="range" min="25" max="200" value="100"></label>
     <label>Duration <output id="as-duration-value">5s</output><input id="as-duration" type="range" min="1" max="30" value="5"></label>
@@ -66,7 +66,8 @@
     <label>Horizontal position <output id="as-x-value">50%</output><input id="as-x" type="range" min="0" max="100" value="50"></label>
     <label>Rotation <output id="as-rotate-value">0°</output><input id="as-rotate" type="range" min="-180" max="180" value="0"></label>
     <label>Opacity <output id="as-opacity-value">100%</output><input id="as-opacity" type="range" min="10" max="100" value="100"></label>
-    <label>Motion<select id="as-motion"><option value="none">None</option><option value="float">Float</option><option value="drift">Drift</option><option value="spin">Spin</option><option value="pulse">Pulse</option><option value="sway">Sway</option></select></label>
+    <label>Motion<select id="as-motion"><option value="none">None</option><option value="float">Float</option><option value="drift">Drift</option><option value="spin">Spin</option><option value="pulse">Pulse</option><option value="sway">Sway</option><option value="left-right">Left → Right</option><option value="right-left">Right → Left</option><option value="top-bottom">Top → Bottom</option><option value="bottom-top">Bottom → Top</option><option value="diagonal">Diagonal</option><option value="rise">Rise Up</option><option value="fall">Fall Down</option><option value="bounce">Bounce</option><option value="wave">Wave</option><option value="swing">Swing</option><option value="orbit">Orbit</option><option value="zoom-in">Zoom In</option><option value="zoom-out">Zoom Out</option><option value="glow">Glow</option><option value="flicker">Flicker</option></select></label>
+    <label>Visual effect<select id="as-effect"><option value="none">Original</option><option value="glow">Glow</option><option value="shadow">Shadow</option><option value="grayscale">Grayscale</option><option value="sepia">Sepia</option><option value="rainbow">Color Shift</option></select></label>
     <label>Layer order<select id="as-layer"><option value="1">Back</option><option value="10" selected>Middle</option><option value="30">Front</option></select></label>
     <label>Blend<select id="as-blend"><option value="normal">Normal</option><option value="screen">Screen / Glow</option><option value="lighten">Lighten</option><option value="multiply">Multiply</option></select></label>
     <label>Repeat<select id="as-loop"><option value="true">Loop forever</option><option value="false">Play once</option></select></label>
