@@ -32,3 +32,5 @@
  .as-stage{flex-basis:110px!important;min-height:110px!important;max-height:110px!important}
  .as-presets button{padding:5px 2px!important}
 }
+/* Upload-only Animation Studio: remove built-in demo presets */
+.as-upload-hint{margin:8px 0;padding:10px 12px;border:1px dashed var(--as-border,#39445d);border-radius:12px;color:var(--as-muted,#aeb8cc);font-size:13px;line-height:1.45}
