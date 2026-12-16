@@ -29,7 +29,7 @@ service firebase.storage {
         && userId == request.auth.uid
         && request.resource != null
         && request.resource.size <= 30 * 1024 * 1024
-        && request.resource.contentType.matches('(image/(gif|webp|png|jpeg)|video/(mp4|webm))');
+        && request.resource.contentType.matches('(image/(gif|webp|png|jpeg|avif|apng)|video/(mp4|webm))');
       allow delete: if isAdmin() && userId == request.auth.uid;
     }
     match /music-tracks/{userId}/{fileName} {
