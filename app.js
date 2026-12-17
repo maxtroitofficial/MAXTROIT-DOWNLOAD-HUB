@@ -181,6 +181,7 @@ function applyHeroArtwork(config){
 /* Lightweight public seasonal canvas. No user-facing controls; settings are admin-published. */
 let seasonalFrame=0,seasonalCanvas=null,seasonalResizeHandler=null,seasonalCharacterElement=null,seasonalPaused=false;
 function applySeasonalEffects(settings){
+ window.__MAXTROIT_ACTIVE_SEASONAL_CONFIG=settings||{};
  const cfg=settings&&typeof settings==="object"?settings:{};if(seasonalCharacterElement){seasonalCharacterElement.remove();seasonalCharacterElement=null}
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches&&!cfg.preview;
  const presetName=String(cfg.preset||"").toLowerCase();
@@ -201,13 +202,13 @@ function applySeasonalEffects(settings){
  const canvas=seasonalCanvas,ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;const characterUrl=cfg.characterOverride?.url||"";if(presetName==="christmas"&&characterUrl){const media=cfg.characterOverride?.type==="video"?document.createElement("video"):new Image();media.src=characterUrl;if(media.tagName==="VIDEO"){media.muted=true;media.autoplay=true;media.loop=true;media.playsInline=true}seasonalCharacterElement=media}
  const preset=["winter","christmas","holi","diwali","eid","sankranti","independence","newyear","valentines"].includes(cfg.preset)?cfg.preset:"winter";
  const level=cfg.intensity==="low"?0:cfg.intensity==="high"?2:1;
- const count=[24,38,54][level],rand=(a,b)=>a+Math.random()*(b-a);
+ const native=cfg.nativeObjects||{},particleCfg=native.particles||{},count=Math.max(0,Math.min(100,Number(particleCfg.count)||[24,38,54][level])),rand=(a,b)=>a+Math.random()*(b-a);
  let w=0,h=0,dpr=1,particles=[],last=0,elapsed=0;
  const palettes={holi:["#ff3b8d","#ffd43b","#24c8ff","#8b5cf6","#22c55e","#ff7a18"],independence:["#ff9933","#ffffff","#138808"],newyear:["#facc15","#fb7185","#60a5fa","#34d399","#c084fc"],valentines:["#fb7185","#f472b6","#fda4af"]};
  const resize=()=>{
   dpr=Math.min(devicePixelRatio||1,1.35);w=innerWidth;h=innerHeight;
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
-  particles=Array.from({length:count},()=>({x:rand(0,w),y:rand(0,h),r:rand(2,6),v:rand(.45,1.5),drift:rand(-.55,.55),phase:rand(0,6.28),rotation:rand(0,6.28),size:rand(13,25),color:0}));
+  particles=Array.from({length:count},()=>({x:rand(0,w),y:rand(0,h),r:rand(2,6)*(Math.max(30,Math.min(250,Number(particleCfg.size)||100))/100),v:rand(.45,1.5)*(Math.max(0,Math.min(300,Number(particleCfg.speed)||100))/100),drift:rand(-.55,.55),phase:rand(0,6.28),rotation:rand(0,6.28),size:rand(13,25),color:0}));
  };
  if(seasonalResizeHandler)removeEventListener("resize",seasonalResizeHandler);
  seasonalResizeHandler=resize;addEventListener("resize",resize,{passive:true});resize();
@@ -218,7 +219,7 @@ function applySeasonalEffects(settings){
   ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=r*5;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
  };
  const drawSnow=(p)=>{
-  ctx.save();ctx.globalAlpha=.48+Math.sin(p.phase)*.18;ctx.fillStyle="#f4fbff";ctx.shadowColor="#b9e8ff";ctx.shadowBlur=p.r*3;
+  ctx.save();ctx.globalAlpha=.48+Math.sin(p.phase)*.18;ctx.fillStyle=particleCfg.color||"#f4fbff";ctx.shadowColor=particleCfg.color||"#b9e8ff";ctx.shadowBlur=p.r*3;
   ctx.beginPath();ctx.arc(p.x,p.y,p.r*.75,0,Math.PI*2);ctx.fill();ctx.restore();
   if(p.r>4.5){ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle="#fff";ctx.lineWidth=1;for(let a=0;a<6;a++){const t=a*Math.PI/3;ctx.beginPath();ctx.moveTo(p.x-Math.cos(t)*p.r,p.y-Math.sin(t)*p.r);ctx.lineTo(p.x+Math.cos(t)*p.r,p.y+Math.sin(t)*p.r);ctx.stroke()}ctx.restore()}
  };
@@ -227,7 +228,7 @@ function applySeasonalEffects(settings){
   for(let k=0;k<12;k++){const a=k*Math.PI/6,rr=r*(.45+phase*.28);ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.18,y+Math.sin(a)*r*.18);ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);ctx.stroke()}ctx.restore();
  };
 
- const drawChristmasScene=(originX,baseY,scale,hideSanta=false)=>{
+ const drawChristmasScene=(originX,baseY,scale,hideSanta=false,hideReindeer=false)=>{
   ctx.save();ctx.translate(originX,baseY);ctx.scale(scale,scale);
   // Moonlit, softly glowing flight trail.
   ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle="#c8e9ff";ctx.lineWidth=3;ctx.setLineDash([5,10]);ctx.beginPath();ctx.moveTo(-20,18);ctx.quadraticCurveTo(-115,42,-195,8);ctx.stroke();ctx.restore();
@@ -251,7 +252,7 @@ function applySeasonalEffects(settings){
    ctx.strokeStyle="#b91c35";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-18,-8);ctx.lineTo(29,-12);ctx.stroke();
    ctx.restore();
   };
-  deer(-118,8,.78);deer(-55,0,.92);
+  if(!hideReindeer){deer(-118,8,.78);deer(-55,0,.92);}
   // Reins connect the reindeer team to the sleigh.
   ctx.save();ctx.strokeStyle="#d8bd8b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-25,-14);ctx.quadraticCurveTo(8,-38,42,-23);ctx.stroke();ctx.restore();
   // Sleigh runners and curved body.
@@ -287,10 +288,10 @@ function applySeasonalEffects(settings){
   if(document.hidden){last=now;seasonalFrame=requestAnimationFrame(draw);return}
   const dt=last?Math.min((now-last)/16.67,2):1;last=now;elapsed+=dt;
   ctx.clearRect(0,0,w,h);
-  particles.forEach((p,i)=>{
+  if(particleCfg.visible!==false)particles.forEach((p,i)=>{
    p.phase+=.018*dt;p.rotation+=.012*dt;
    if(preset==="winter"||preset==="christmas"){
-    p.y+=p.v*dt;p.x+=(p.drift+Math.sin(p.phase)*.35)*dt;
+    const dir=particleCfg.direction||"down";if(dir==="up")p.y-=p.v*dt;else if(dir==="left")p.x-=p.v*dt;else if(dir==="right")p.x+=p.v*dt;else{p.y+=p.v*dt;p.x+=(p.drift+Math.sin(p.phase)*.35)*dt;}
     if(p.y>h+14){p.y=-14;p.x=rand(0,w)}if(p.x>w+10)p.x=-10;if(p.x< -10)p.x=w+10;
     drawSnow(p);
    }else if(preset==="holi"){
@@ -324,28 +325,28 @@ function applySeasonalEffects(settings){
   if(preset==="christmas"){
    const scale=Math.min(1,Math.max(.58,w/520));
    const span=w+460,progress=(elapsed*.9)%span,x=progress-230,y=Math.max(100,Math.min(h*.22,170));
-   drawChristmasScene(x,y,scale,!!seasonalCharacterElement);if(seasonalCharacterElement&&seasonalCharacterElement.complete!==false&&(seasonalCharacterElement.tagName==="VIDEO"?seasonalCharacterElement.readyState>=2:seasonalCharacterElement.naturalWidth>0)){try{ctx.drawImage(seasonalCharacterElement,x+53*scale,y-63*scale,70*scale,88*scale)}catch(e){}}
+   drawChristmasScene(x,y,scale,!!seasonalCharacterElement||native.santa?.visible===false,native.reindeer?.visible===false||native.sleigh?.visible===false);if(seasonalCharacterElement&&seasonalCharacterElement.complete!==false&&(seasonalCharacterElement.tagName==="VIDEO"?seasonalCharacterElement.readyState>=2:seasonalCharacterElement.naturalWidth>0)){try{ctx.drawImage(seasonalCharacterElement,x+53*scale,y-63*scale,70*scale,88*scale)}catch(e){}}
    // Warm festive garland, kept subtle so it does not cover page content.
-   ctx.save();ctx.strokeStyle="rgba(255,220,130,.38)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(w*.5,35,w,8);ctx.stroke();
-   for(let x0=14;x0<w;x0+=34)glowDot(x0,13+Math.sin(x0*.03)*8,2.2,["#ff4d6d","#ffd166","#5eead4"][Math.floor(x0/34)%3],.72);ctx.restore();
+   if(native.garland?.visible!==false){ctx.save();ctx.strokeStyle=native.garland?.color||"rgba(255,220,130,.38)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(w*.5,35,w,8);ctx.stroke();
+   for(let x0=14;x0<w;x0+=34)glowDot(x0,13+Math.sin(x0*.03)*8,2.2,["#ff4d6d","#ffd166","#5eead4"][Math.floor(x0/34)%3],.72);ctx.restore();}
   }
-  if(preset==="diwali"){
+  if(preset==="diwali"&&native["festival-icons"]?.visible!==false){
    text("🪔",Math.max(28,w*.12),h-44,32,.92);text("🪔",Math.min(w-28,w*.88),h-44,32,.92);
   }
-  if(preset==="eid"){
+  if(preset==="eid"&&native["festival-icons"]?.visible!==false){
    text("☾",Math.max(35,w*.13),Math.max(65,h*.15),42,.9);text("🏮",Math.min(w-35,w*.86),Math.max(80,h*.24),30,.8);
   }
-  if(preset==="holi"){
+  if(preset==="holi"&&native["festival-icons"]?.visible!==false){
    // Soft colored powder clouds rise from the lower corners.
    const cols=palettes.holi;for(let k=0;k<6;k++){const x=k%2===0?w*.08:w*.92,y=h-20-Math.sin(elapsed*.025+k)*22;glowDot(x+(k%3)*10,y,10+k%3*3,cols[k%cols.length],.18)}
   }
-  if(preset==="valentines"){text("♥",w*.12,h*.2,34,.55);text("♥",w*.88,h*.32,30,.5)}
+  if(preset==="valentines"&&native["festival-icons"]?.visible!==false){text("♥",w*.12,h*.2,34,.55);text("♥",w*.88,h*.32,30,.5)}
   seasonalFrame=requestAnimationFrame(draw);
  };
  if(seasonalFrame)cancelAnimationFrame(seasonalFrame);
  seasonalFrame=requestAnimationFrame(draw);
 }
-window.__MAXTROIT_PREVIEW_SEASONAL_EFFECTS=(preset,intensity="medium")=>{seasonalPaused=false;applySeasonalEffects({enabled:true,preview:true,preset,intensity})};window.__MAXTROIT_PAUSE_SEASONAL_PREVIEW=()=>{seasonalPaused=true};window.__MAXTROIT_RESUME_SEASONAL_PREVIEW=()=>{seasonalPaused=false};window.__MAXTROIT_PREVIEW_SEASONAL_CHARACTER=(preset,url)=>applySeasonalEffects({enabled:true,preview:true,preset,intensity:"medium",characterOverride:url?{url,type:"image"}:null});
+window.__MAXTROIT_PREVIEW_SEASONAL_EFFECTS=(preset,intensity="medium",nativeObjects={})=>{seasonalPaused=false;applySeasonalEffects({enabled:true,preview:true,preset,intensity,nativeObjects})};window.__MAXTROIT_UPDATE_SEASONAL_PREVIEW=(nativeObjects={})=>{const current=window.__MAXTROIT_ACTIVE_SEASONAL_CONFIG||{};window.__MAXTROIT_ACTIVE_SEASONAL_CONFIG={...current,nativeObjects};applySeasonalEffects({...current,enabled:true,preview:true,nativeObjects})};window.__MAXTROIT_PAUSE_SEASONAL_PREVIEW=()=>{seasonalPaused=true};window.__MAXTROIT_RESUME_SEASONAL_PREVIEW=()=>{seasonalPaused=false};window.__MAXTROIT_PREVIEW_SEASONAL_CHARACTER=(preset,url)=>applySeasonalEffects({enabled:true,preview:true,preset,intensity:"medium",characterOverride:url?{url,type:"image"}:null});
 window.__MAXTROIT_STOP_SEASONAL_PREVIEW=()=>applySeasonalEffects({enabled:false,preview:true});
 /* Public renderer for admin-published Animation Studio assets. Only raster images and video are rendered; no uploaded code is executed. */
 function applyPublishedAnimationStudio(items,characterOverrides={}){
