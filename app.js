@@ -252,18 +252,18 @@ function applySeasonalEffects(settings){
    ctx.strokeStyle="#b91c35";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-18,-8);ctx.lineTo(29,-12);ctx.stroke();
    ctx.restore();
   };
-  if(!hideReindeer){ctx.save();const deerSize=Math.max(.3,Math.min(2.5,(Number(native.reindeer?.size)||100)/100));ctx.scale(deerSize,deerSize);deer(-118,8,.78);deer(-55,0,.92);ctx.restore();}
+  if(!hideReindeer){ctx.save();const deerSize=Math.max(.3,Math.min(2.5,(Number(native.reindeer?.size)||100)/100));ctx.translate((Number(native.reindeer?.x??50)-50)*1.5,(Number(native.reindeer?.y??50)-50)*1.2);ctx.rotate((Number(native.reindeer?.rotation)||0)*Math.PI/180);ctx.scale(deerSize,deerSize);deer(-118,8,.78);deer(-55,0,.92);ctx.restore();}
   // Reins connect the reindeer team to the sleigh.
   ctx.save();ctx.strokeStyle="#d8bd8b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-25,-14);ctx.quadraticCurveTo(8,-38,42,-23);ctx.stroke();ctx.restore();
   // Sleigh runners and curved body.
-  if(native.sleigh?.visible!==false){ctx.save();const sleighSize=Math.max(.3,Math.min(2.5,(Number(native.sleigh?.size)||100)/100));ctx.translate(88*(1-sleighSize),-7*(1-sleighSize));ctx.scale(sleighSize,sleighSize);ctx.lineCap="round";ctx.lineJoin="round";
+  if(native.sleigh?.visible!==false){ctx.save();const sleighSize=Math.max(.3,Math.min(2.5,(Number(native.sleigh?.size)||100)/100));ctx.translate(88*(1-sleighSize)+(Number(native.sleigh?.x??50)-50)*1.5,-7*(1-sleighSize)+(Number(native.sleigh?.y??50)-50)*1.2);ctx.rotate((Number(native.sleigh?.rotation)||0)*Math.PI/180);ctx.scale(sleighSize,sleighSize);ctx.lineCap="round";ctx.lineJoin="round";
   ctx.strokeStyle="#e7c56e";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(33,38);ctx.quadraticCurveTo(92,54,143,36);ctx.quadraticCurveTo(157,31,159,18);ctx.stroke();
   ctx.strokeStyle="#a91f32";ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(38,20);ctx.quadraticCurveTo(90,45,139,17);ctx.lineTo(157,-2);ctx.stroke();
   ctx.fillStyle="#c9283e";ctx.strokeStyle="#7e1729";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,-4);ctx.quadraticCurveTo(75,13,116,2);ctx.lineTo(151,-14);ctx.lineTo(140,12);ctx.quadraticCurveTo(91,37,44,16);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.strokeStyle="#f5d17b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(45,0);ctx.quadraticCurveTo(89,20,137,-2);ctx.stroke();
   ctx.restore();}
   // Santa seated in the sleigh: coat, face, beard, hat and belt.
-  if(!hideSanta&&native.santa?.visible!==false){ctx.save();const santaSize=Math.max(.3,Math.min(2.5,(Number(native.santa?.size)||100)/100));ctx.translate(88,-7);ctx.scale(santaSize,santaSize);
+  if(!hideSanta&&native.santa?.visible!==false){ctx.save();const santaSize=Math.max(.3,Math.min(2.5,(Number(native.santa?.size)||100)/100));const santaX=88+(Number(native.santa?.x??50)-50)*1.5,santaY=-7+(Number(native.santa?.y??50)-50)*1.2;ctx.translate(santaX,santaY);ctx.rotate((Number(native.santa?.rotation)||0)*Math.PI/180);ctx.scale(santaSize,santaSize);
   ctx.fillStyle="#c82338";ctx.beginPath();ctx.moveTo(-24,17);ctx.quadraticCurveTo(-26,-8,-7,-13);ctx.lineTo(19,-10);ctx.quadraticCurveTo(31,2,30,20);ctx.closePath();ctx.fill();
   ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(5,5,20,16,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#f2c39b";ctx.beginPath();ctx.arc(3,-20,16,0,Math.PI*2);ctx.fill();
@@ -324,7 +324,7 @@ function applySeasonalEffects(settings){
   });
   if(preset==="christmas"){
    const scale=Math.min(1,Math.max(.58,w/520));
-   const span=w+460,progress=(elapsed*.9)%span,x=progress-230,y=Math.max(100,Math.min(h*.22,170));
+   const span=w+460,sceneCfg=native.sleigh||{},sceneSpeed=Math.max(0,Math.min(300,Number(sceneCfg.speed)||100))/100,progress=(elapsed*.9*sceneSpeed)%span,x=(sceneCfg.direction==="left"?w+230-progress:progress-230),y=Math.max(100,Math.min(h*.22,170));
    drawChristmasScene(x,y,scale,!!seasonalCharacterElement||native.santa?.visible===false,native.reindeer?.visible===false,native);if(seasonalCharacterElement&&seasonalCharacterElement.complete!==false&&(seasonalCharacterElement.tagName==="VIDEO"?seasonalCharacterElement.readyState>=2:seasonalCharacterElement.naturalWidth>0)){try{ctx.drawImage(seasonalCharacterElement,x+53*scale,y-63*scale,70*scale,88*scale)}catch(e){}}
    // Warm festive garland, kept subtle so it does not cover page content.
    if(native.garland?.visible!==false){ctx.save();ctx.strokeStyle=native.garland?.color||"rgba(255,220,130,.38)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(w*.5,35,w,8);ctx.stroke();
