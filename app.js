@@ -179,7 +179,7 @@ function applyHeroArtwork(config){
 
 
 /* Lightweight public seasonal canvas. No user-facing controls; settings are admin-published. */
-let seasonalFrame=0,seasonalCanvas=null,seasonalResizeHandler=null,seasonalCharacterElement=null;
+let seasonalFrame=0,seasonalCanvas=null,seasonalResizeHandler=null,seasonalCharacterElement=null,seasonalPaused=false;
 function applySeasonalEffects(settings){
  const cfg=settings&&typeof settings==="object"?settings:{};if(seasonalCharacterElement){seasonalCharacterElement.remove();seasonalCharacterElement=null}
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches&&!cfg.preview;
@@ -283,6 +283,7 @@ function applySeasonalEffects(settings){
  };
  const draw=now=>{
   if(!canvas.isConnected){seasonalFrame=0;return}
+  if(seasonalPaused){seasonalFrame=requestAnimationFrame(draw);return}
   if(document.hidden){last=now;seasonalFrame=requestAnimationFrame(draw);return}
   const dt=last?Math.min((now-last)/16.67,2):1;last=now;elapsed+=dt;
   ctx.clearRect(0,0,w,h);
@@ -344,7 +345,7 @@ function applySeasonalEffects(settings){
  if(seasonalFrame)cancelAnimationFrame(seasonalFrame);
  seasonalFrame=requestAnimationFrame(draw);
 }
-window.__MAXTROIT_PREVIEW_SEASONAL_EFFECTS=(preset,intensity="medium")=>applySeasonalEffects({enabled:true,preview:true,preset,intensity});window.__MAXTROIT_PREVIEW_SEASONAL_CHARACTER=(preset,url)=>applySeasonalEffects({enabled:true,preview:true,preset,intensity:"medium",characterOverride:url?{url,type:"image"}:null});
+window.__MAXTROIT_PREVIEW_SEASONAL_EFFECTS=(preset,intensity="medium")=>{seasonalPaused=false;applySeasonalEffects({enabled:true,preview:true,preset,intensity})};window.__MAXTROIT_PAUSE_SEASONAL_PREVIEW=()=>{seasonalPaused=true};window.__MAXTROIT_RESUME_SEASONAL_PREVIEW=()=>{seasonalPaused=false};window.__MAXTROIT_PREVIEW_SEASONAL_CHARACTER=(preset,url)=>applySeasonalEffects({enabled:true,preview:true,preset,intensity:"medium",characterOverride:url?{url,type:"image"}:null});
 window.__MAXTROIT_STOP_SEASONAL_PREVIEW=()=>applySeasonalEffects({enabled:false,preview:true});
 /* Public renderer for admin-published Animation Studio assets. Only raster images and video are rendered; no uploaded code is executed. */
 function applyPublishedAnimationStudio(items,characterOverrides={}){
