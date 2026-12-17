@@ -202,7 +202,7 @@ function applySeasonalEffects(settings){
  const canvas=seasonalCanvas,ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;const characterUrl=cfg.characterOverride?.url||"";if(presetName==="christmas"&&characterUrl){const media=cfg.characterOverride?.type==="video"?document.createElement("video"):new Image();media.src=characterUrl;if(media.tagName==="VIDEO"){media.muted=true;media.autoplay=true;media.loop=true;media.playsInline=true}seasonalCharacterElement=media}
  const preset=["winter","christmas","holi","diwali","eid","sankranti","independence","newyear","valentines"].includes(cfg.preset)?cfg.preset:"winter";
  const level=cfg.intensity==="low"?0:cfg.intensity==="high"?2:1;
- const native=cfg.nativeObjects||{},particleCfg=native.particles||{},count=Math.max(0,Math.min(100,Number(particleCfg.count)||[24,38,54][level])),rand=(a,b)=>a+Math.random()*(b-a);
+ const native=cfg.nativeObjects||{},particleCfg=native.particles||{},count=Math.max(0,Math.min(100,Number.isFinite(Number(particleCfg.count))?Number(particleCfg.count):[24,38,54][level])),rand=(a,b)=>a+Math.random()*(b-a);
  let w=0,h=0,dpr=1,particles=[],last=0,elapsed=0;
  const palettes={holi:["#ff3b8d","#ffd43b","#24c8ff","#8b5cf6","#22c55e","#ff7a18"],independence:["#ff9933","#ffffff","#138808"],newyear:["#facc15","#fb7185","#60a5fa","#34d399","#c084fc"],valentines:["#fb7185","#f472b6","#fda4af"]};
  const resize=()=>{
@@ -228,7 +228,7 @@ function applySeasonalEffects(settings){
   for(let k=0;k<12;k++){const a=k*Math.PI/6,rr=r*(.45+phase*.28);ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.18,y+Math.sin(a)*r*.18);ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);ctx.stroke()}ctx.restore();
  };
 
- const drawChristmasScene=(originX,baseY,scale,hideSanta=false,hideReindeer=false)=>{
+ const drawChristmasScene=(originX,baseY,scale,hideSanta=false,hideReindeer=false,native={})=>{
   ctx.save();ctx.translate(originX,baseY);ctx.scale(scale,scale);
   // Moonlit, softly glowing flight trail.
   ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle="#c8e9ff";ctx.lineWidth=3;ctx.setLineDash([5,10]);ctx.beginPath();ctx.moveTo(-20,18);ctx.quadraticCurveTo(-115,42,-195,8);ctx.stroke();ctx.restore();
@@ -252,18 +252,18 @@ function applySeasonalEffects(settings){
    ctx.strokeStyle="#b91c35";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-18,-8);ctx.lineTo(29,-12);ctx.stroke();
    ctx.restore();
   };
-  if(!hideReindeer){deer(-118,8,.78);deer(-55,0,.92);}
+  if(!hideReindeer){ctx.save();const deerSize=Math.max(.3,Math.min(2.5,(Number(native.reindeer?.size)||100)/100));ctx.scale(deerSize,deerSize);deer(-118,8,.78);deer(-55,0,.92);ctx.restore();}
   // Reins connect the reindeer team to the sleigh.
   ctx.save();ctx.strokeStyle="#d8bd8b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-25,-14);ctx.quadraticCurveTo(8,-38,42,-23);ctx.stroke();ctx.restore();
   // Sleigh runners and curved body.
-  ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+  if(native.sleigh?.visible!==false){ctx.save();const sleighSize=Math.max(.3,Math.min(2.5,(Number(native.sleigh?.size)||100)/100));ctx.translate(88*(1-sleighSize),-7*(1-sleighSize));ctx.scale(sleighSize,sleighSize);ctx.lineCap="round";ctx.lineJoin="round";
   ctx.strokeStyle="#e7c56e";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(33,38);ctx.quadraticCurveTo(92,54,143,36);ctx.quadraticCurveTo(157,31,159,18);ctx.stroke();
   ctx.strokeStyle="#a91f32";ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(38,20);ctx.quadraticCurveTo(90,45,139,17);ctx.lineTo(157,-2);ctx.stroke();
   ctx.fillStyle="#c9283e";ctx.strokeStyle="#7e1729";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(35,-4);ctx.quadraticCurveTo(75,13,116,2);ctx.lineTo(151,-14);ctx.lineTo(140,12);ctx.quadraticCurveTo(91,37,44,16);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.strokeStyle="#f5d17b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(45,0);ctx.quadraticCurveTo(89,20,137,-2);ctx.stroke();
-  ctx.restore();
+  ctx.restore();}
   // Santa seated in the sleigh: coat, face, beard, hat and belt.
-  if(!hideSanta){ctx.save();ctx.translate(88,-7);
+  if(!hideSanta&&native.santa?.visible!==false){ctx.save();const santaSize=Math.max(.3,Math.min(2.5,(Number(native.santa?.size)||100)/100));ctx.translate(88,-7);ctx.scale(santaSize,santaSize);
   ctx.fillStyle="#c82338";ctx.beginPath();ctx.moveTo(-24,17);ctx.quadraticCurveTo(-26,-8,-7,-13);ctx.lineTo(19,-10);ctx.quadraticCurveTo(31,2,30,20);ctx.closePath();ctx.fill();
   ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(5,5,20,16,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle="#f2c39b";ctx.beginPath();ctx.arc(3,-20,16,0,Math.PI*2);ctx.fill();
@@ -325,7 +325,7 @@ function applySeasonalEffects(settings){
   if(preset==="christmas"){
    const scale=Math.min(1,Math.max(.58,w/520));
    const span=w+460,progress=(elapsed*.9)%span,x=progress-230,y=Math.max(100,Math.min(h*.22,170));
-   drawChristmasScene(x,y,scale,!!seasonalCharacterElement||native.santa?.visible===false,native.reindeer?.visible===false||native.sleigh?.visible===false);if(seasonalCharacterElement&&seasonalCharacterElement.complete!==false&&(seasonalCharacterElement.tagName==="VIDEO"?seasonalCharacterElement.readyState>=2:seasonalCharacterElement.naturalWidth>0)){try{ctx.drawImage(seasonalCharacterElement,x+53*scale,y-63*scale,70*scale,88*scale)}catch(e){}}
+   drawChristmasScene(x,y,scale,!!seasonalCharacterElement||native.santa?.visible===false,native.reindeer?.visible===false,native);if(seasonalCharacterElement&&seasonalCharacterElement.complete!==false&&(seasonalCharacterElement.tagName==="VIDEO"?seasonalCharacterElement.readyState>=2:seasonalCharacterElement.naturalWidth>0)){try{ctx.drawImage(seasonalCharacterElement,x+53*scale,y-63*scale,70*scale,88*scale)}catch(e){}}
    // Warm festive garland, kept subtle so it does not cover page content.
    if(native.garland?.visible!==false){ctx.save();ctx.strokeStyle=native.garland?.color||"rgba(255,220,130,.38)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,8);ctx.quadraticCurveTo(w*.5,35,w,8);ctx.stroke();
    for(let x0=14;x0<w;x0+=34)glowDot(x0,13+Math.sin(x0*.03)*8,2.2,["#ff4d6d","#ffd166","#5eead4"][Math.floor(x0/34)%3],.72);ctx.restore();}
