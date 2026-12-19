@@ -38,3 +38,7 @@ body.maintenance-workspace #admin-app>.preview-area,
 body.maintenance-workspace #admin-app>.tool-dock{
   display:none!important;
 }
+
+/* Final direct workspace visibility guard for the Repairing Mode panel. */
+body.maintenance-workspace #admin-app>#maintenance-admin:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:999!important;flex:1 0 auto!important;min-height:calc(100dvh - 76px)!important;width:100%!important;overflow:visible!important}
+body.maintenance-workspace #admin-app>.preview-area{display:none!important}
