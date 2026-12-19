@@ -5,3 +5,36 @@
 /* Repairing Mode is a direct child of #admin-app, not the preview workspace. */
 body.maintenance-workspace #admin-app>#maintenance-admin{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:50!important;width:100%!important;min-height:calc(100dvh - 64px)!important;}
 body.maintenance-workspace #admin-app>.preview-area{display:none!important;}
+
+/* Repairing Mode workspace: allow the admin shell to grow and scroll on mobile.
+   The main editor shell is height-locked with overflow:hidden; without this
+   override the standalone maintenance panel is clipped below the sticky header. */
+body.maintenance-workspace #admin-app{
+  height:auto!important;
+  min-height:100dvh!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  display:flex!important;
+  flex-direction:column!important;
+}
+body.maintenance-workspace #admin-app>.topbar{
+  position:relative!important;
+  flex:0 0 auto!important;
+}
+body.maintenance-workspace #admin-app>#maintenance-admin{
+  display:block!important;
+  flex:1 0 auto!important;
+  width:100%!important;
+  min-height:calc(100dvh - 76px)!important;
+  max-height:none!important;
+  overflow:visible!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  z-index:90!important;
+}
+body.maintenance-workspace #admin-app>.preview-area,
+body.maintenance-workspace #admin-app>.tool-dock{
+  display:none!important;
+}
