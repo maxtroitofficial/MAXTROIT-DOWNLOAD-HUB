@@ -2,3 +2,6 @@
 .maintenance-workspace .preview-area{display:none!important}
 .maintenance-workspace .preview-area>:not(#maintenance-admin){display:none!important}
 .maintenance-workspace #maintenance-admin{display:block!important}@media(max-width:700px){.maintenance-admin{padding:14px}.maintenance-head{align-items:flex-start;flex-direction:column}.maintenance-grid{grid-template-columns:1fr}}
+/* Repairing Mode is a direct child of #admin-app, not the preview workspace. */
+body.maintenance-workspace #admin-app>#maintenance-admin{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:50!important;width:100%!important;min-height:calc(100dvh - 64px)!important;}
+body.maintenance-workspace #admin-app>.preview-area{display:none!important;}
