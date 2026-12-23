@@ -2,7 +2,9 @@
 const $=id=>document.getElementById(id);
 const toast=$("toast");let toastTimer;
 const notify=message=>{toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2400)};
-let pendingCoverUri="",activeTrack=null,activeIndex=-1;\nlet liked=(()=>{try{return JSON.parse(localStorage.getItem("mx-music-liked")||"[]")}catch(e){return[]}})();\nlet recent=(()=>{try{return JSON.parse(localStorage.getItem("mx-music-recent")||"[]")}catch(e){return[]}})();
+let pendingCoverUri="",activeTrack=null,activeIndex=-1;
+let liked=(()=>{try{return JSON.parse(localStorage.getItem("mx-music-liked")||"[]")}catch(e){return[]}})();
+let recent=(()=>{try{return JSON.parse(localStorage.getItem("mx-music-recent")||"[]")}catch(e){return[]}})();
 let localTracks=(()=>{try{return JSON.parse(localStorage.getItem("mx-music-local-tracks")||"[]").filter(t=>t&&typeof t.uri==="string"&&t.uri.startsWith("content://"))}catch(e){return[]} })();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function persist(){try{localStorage.setItem("mx-music-local-tracks",JSON.stringify(localTracks))}catch(e){notify("Phone storage is full; changes could not be saved.")}}
@@ -22,7 +24,11 @@ $("creatorForm").addEventListener("submit",e=>{e.preventDefault();const p={name:
 try{const p=JSON.parse(localStorage.getItem("mx-music-creator-profile")||"null");if(p){$("creatorName").value=p.name||"";$("creatorBio").value=p.bio||"";$("creatorImage").value=p.image||""}}catch(e){}
 $("pickAudio").addEventListener("click",()=>window.AndroidFMBridge?.pickAudio?window.AndroidFMBridge.pickAudio():notify("Audio picker works in the installed APK."));
 $("pickCover").addEventListener("click",()=>window.AndroidFMBridge?.pickCover?window.AndroidFMBridge.pickCover():notify("Cover picker works in the installed APK."));
-$("localTrackList").addEventListener("click",e=>{const b=e.target.closest("[data-local-play]");if(b)playTrack(localTracks[Number(b.dataset.localPlay)])});\n$("prevBtn").addEventListener("click",()=>{if(!localTracks.length)return;playTrack(localTracks[(activeIndex-1+localTracks.length)%localTracks.length])});\n$("nextBtn").addEventListener("click",()=>{if(!localTracks.length)return;playTrack(localTracks[(activeIndex+1)%localTracks.length])});\n$("likeBtn").addEventListener("click",()=>{if(!activeTrack){notify("Play a track first.");return}const key=activeTrack.uri;if(liked.includes(key))liked=liked.filter(x=>x!==key);else liked.push(key);localStorage.setItem("mx-music-liked",JSON.stringify(liked));$("likeBtn").textContent=liked.includes(key)?"♥":"♡";$("likedCount").textContent=liked.length+" saved tracks";notify(liked.includes(key)?"Added to favourites.":"Removed from favourites.")});\n$("likedCount").textContent=liked.length+" saved tracks";$("recentCount").textContent=recent.length?recent.slice(0,3).join(", "):"No listening history yet";
+$("localTrackList").addEventListener("click",e=>{const b=e.target.closest("[data-local-play]");if(b)playTrack(localTracks[Number(b.dataset.localPlay)])});
+$("prevBtn").addEventListener("click",()=>{if(!localTracks.length)return;playTrack(localTracks[(activeIndex-1+localTracks.length)%localTracks.length])});
+$("nextBtn").addEventListener("click",()=>{if(!localTracks.length)return;playTrack(localTracks[(activeIndex+1)%localTracks.length])});
+$("likeBtn").addEventListener("click",()=>{if(!activeTrack){notify("Play a track first.");return}const key=activeTrack.uri;if(liked.includes(key))liked=liked.filter(x=>x!==key);else liked.push(key);localStorage.setItem("mx-music-liked",JSON.stringify(liked));$("likeBtn").textContent=liked.includes(key)?"♥":"♡";$("likedCount").textContent=liked.length+" saved tracks";notify(liked.includes(key)?"Added to favourites.":"Removed from favourites.")});
+$("likedCount").textContent=liked.length+" saved tracks";$("recentCount").textContent=recent.length?recent.slice(0,3).join(", "):"No listening history yet";
 $("lyricsBtn").addEventListener("click",()=>{$("lyricsSheet").hidden=false;showLyrics()});
 $("closeLyrics").addEventListener("click",()=>$("lyricsSheet").hidden=true);
 $("lyricLanguage").addEventListener("change",showLyrics);
