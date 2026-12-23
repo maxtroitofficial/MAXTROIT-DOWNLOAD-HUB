@@ -22,7 +22,7 @@ dependencies {
 
 tasks.register("syncFmWebAssets", Sync) {
     from(rootProject.projectDir.parentFile) {
-        include "fm-app.html", "fm.js", "fm.css"
+        include "fm-app.html", "fm.js", "fm.css", "music-app.html", "music.js", "music.css"
     }
     into(layout.projectDirectory.dir("src/main/assets"))
 }
