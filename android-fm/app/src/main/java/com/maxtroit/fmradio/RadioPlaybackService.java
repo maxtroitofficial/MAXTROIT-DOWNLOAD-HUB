@@ -107,7 +107,7 @@ public class RadioPlaybackService extends MediaSessionService {
       player.prepare();
       player.play();
      } else {
-      Log.w("FMRadio","Rejected non-HTTPS station URL");
+      Log.w("FMRadio","Rejected unsupported media URI");
      }
     } else if(ACTION_PAUSE.equals(action)) {
      if(player!=null)player.pause();
