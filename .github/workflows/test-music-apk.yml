@@ -1,6 +1,15 @@
 name: Test FM + Music APK
 
 on:
+  push:
+    branches:
+      - feature/music-player-integration
+    paths:
+      - "android-fm/**"
+      - "fm-app.html"
+      - "fm.js"
+      - "fm.css"
+      - ".github/workflows/test-music-apk.yml"
   pull_request:
     branches:
       - main
