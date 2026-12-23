@@ -1,7 +1,13 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id),toast=$("toast");let toastTimer;
 function notify(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600)}
-function showPage(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));window.scrollTo({top:0,behavior:"smooth"})}
+function showPage(name){
+const localTracks=[];
+function renderLocalTracks(){const box=$("localTrackList");if(!box)return;if(!localTracks.length){box.innerHTML='<span class="muted">No local songs added yet.</span>';return}box.innerHTML=localTracks.map((t,i)=>'<div class="local-track"><div><strong>'+String(t.name).replace(/[&<>"]/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]))+'</strong><small>On this device</small></div><button type="button" data-local-play="'+i+'">▶ Play</button></div>').join("")}
+window.onNativeAudioSelected=function(uri){if(!uri||!uri.startsWith("content://")){notify("Audio file could not be opened.");return}const name="Local track "+(localTracks.length+1);localTracks.push({uri,name});renderLocalTracks();$("trackTitle").textContent=name;$("trackArtist").textContent="On this device";notify("Audio added to this device.")};
+$("pickAudio")?.addEventListener("click",()=>{if(window.AndroidFMBridge?.pickAudio){window.AndroidFMBridge.pickAudio()}else{notify("Audio picker works in the installed Android APK.")}});
+$("localTrackList")?.addEventListener("click",e=>{const b=e.target.closest("[data-local-play]");if(!b)return;const t=localTracks[Number(b.dataset.localPlay)];if(!t)return;if(window.AndroidFMBridge?.playLocal){window.AndroidFMBridge.playLocal(t.uri,t.name,"On this device");$("trackTitle").textContent=t.name;$("trackArtist").textContent="On this device";notify("Playing local audio.")}else notify("Native audio playback works in the Android APK.")});
+\ndocument.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.goto)));
 $("exploreBtn").addEventListener("click",()=>showPage("search"));
