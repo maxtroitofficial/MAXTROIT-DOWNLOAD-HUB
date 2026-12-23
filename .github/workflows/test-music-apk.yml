@@ -9,6 +9,9 @@ on:
       - "fm-app.html"
       - "fm.js"
       - "fm.css"
+      - "music-app.html"
+      - "music.js"
+      - "music.css"
       - ".github/workflows/test-music-apk.yml"
   pull_request:
     branches:
@@ -48,6 +51,9 @@ jobs:
 
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Validate Music JavaScript syntax
+        run: node --check music.js
 
       - name: Build debug APK
         working-directory: android-fm
