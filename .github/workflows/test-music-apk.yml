@@ -1,4 +1,4 @@
-name: Test FM + Music APK
+name: Build FM + Music installable APK
 
 on:
   push:
@@ -55,13 +55,13 @@ jobs:
       - name: Validate Music JavaScript syntax
         run: node --check music.js
 
-      - name: Build debug APK
+      - name: Build installable release-variant APK
         working-directory: android-fm
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:assembleRelease
 
       - name: Verify FM and Music assets are bundled
         run: |
-          APK="android-fm/app/build/outputs/apk/debug/app-debug.apk"
+          APK="android-fm/app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
           unzip -l "$APK" | grep -E 'assets/(fm-app.html|fm.js|fm.css|music-app.html|music.js|music.css)'
           if unzip -l "$APK" | grep -E 'assets/(index.html|admin.html)'; then
@@ -69,10 +69,10 @@ jobs:
             exit 1
           fi
 
-      - name: Upload test APK artifact
+      - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FM-Music-APK-test
-          path: android-fm/app/build/outputs/apk/debug/app-debug.apk
+          name: FM-Music-APK-installable
+          path: android-fm/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
