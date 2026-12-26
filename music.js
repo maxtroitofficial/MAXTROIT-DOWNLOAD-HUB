@@ -35,7 +35,7 @@ async function fetchWithTimeout(url,ms=12000){
  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),ms);
  try{return await fetch(url,{signal:controller.signal})}finally{clearTimeout(timer)}
 }
-const OPEN_LICENCE=/creativecommons\\.org\\/(licenses\\/(by|by-sa|by-nc|by-nc-sa)(\\/|$)|publicdomain\\/|zero\\/)/i;
+const OPEN_LICENCE=/creativecommons\.org\/(licenses\/(by|by-sa|by-nc|by-nc-sa)(\/|$)|publicdomain\/|zero\/)/i;
 async function archiveItems(query,limit=30){
  const p=new URLSearchParams({q:query,rows:String(limit),page:"1",output:"json"});
  ["identifier","title","creator","licenseurl"].forEach(x=>p.append("fl[]",x));
@@ -51,8 +51,8 @@ async function resolveOpenTrack(d){
   const raw=d.licenseurl||m.licenseurl||"";
   const license=String(Array.isArray(raw)?raw[0]:raw).trim();
   if(!OPEN_LICENCE.test(license))return null;
-  const files=(meta.files||[]).filter(f=>/\\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
-  files.sort((x,y)=>(/\\.mp3$/i.test(x.name)?0:1)-(/\\.mp3$/i.test(y.name)?0:1));
+  const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
+  files.sort((x,y)=>(/\.mp3$/i.test(x.name)?0:1)-(/\.mp3$/i.test(y.name)?0:1));
   if(!files.length)return null;
   const file=files[0],path=file.name.split("/").map(encodeURIComponent).join("/");
   return {source:"online",name:String(m.title||d.title||"Untitled track"),artist:String(m.creator||d.creator||"Unknown artist"),uri:"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+path,license,identifier:d.identifier};
@@ -68,7 +68,7 @@ async function searchOpenMusic(term){
  if(!clean){box.innerHTML='<p class="muted">Search songs, artists or albums.</p>';return}
  box.innerHTML='<p class="muted">Searching music…</p>';
  try{
-  const safe=clean.replace(/[+!^{}\\[\\]():"]/g," ").replace(/\\s+/g," ").trim().slice(0,90);
+  const safe=clean.replace(/[+!^{}\[\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,90);
   const docs=await archiveItems('mediatype:audio AND (title:('+safe+') OR creator:('+safe+'))',60);
   if(requestId!==activeSearchId)return;
   const candidates=docs.filter(d=>d.identifier);
