@@ -4,6 +4,15 @@ const toast=$("toast");
 let toastTimer;
 const notify=message=>{toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2400)};
 let pendingCoverUri="",activeTrack=null,activeIndex=-1,isPlaying=false;
+let onlineTracks=[],onlineSearchTimer=null;
+const itunesUrl=term=>"https://itunes.apple.com/search?term="+encodeURIComponent(term)+"&entity=song&limit=24&media=music";
+async function fetchOnline(term){const url=itunesUrl(term||"top hits");const res=await fetch(url);if(!res.ok)throw new Error("Catalogue unavailable");const data=await res.json();return (data.results||[]).filter(x=>x.previewUrl&&x.trackName&&x.artistName).map(x=>({id:x.trackId,name:x.trackName,artist:x.artistName,album:x.collectionName||"",coverUri:(x.artworkUrl100||"").replace("100x100","300x300"),previewUrl:x.previewUrl,storeUrl:x.trackViewUrl}))}
+function onlineCard(t){return '<article class="online-track"><img src="'+esc(t.coverUri)+'" alt="" loading="lazy"><div class="online-meta"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · '+esc(t.album)+'</small></div><button type="button" data-online-play="'+esc(t.id)+'" aria-label="Play preview">▶</button></article>'}
+function renderOnlineShelf(title,tracks,target){const box=$(target);if(!box)return;box.innerHTML='<div class="online-shelf-head"><h3>'+esc(title)+'</h3><span>PREVIEWS</span></div><div class="online-track-list">'+tracks.map(onlineCard).join("")+'</div>'}
+async function loadMusicHome(){const specs=[["Global Hits","global top hits","globalShelf"],["Hindi & Indian","Hindi Bollywood hits","hindiShelf"],["English Pop","English pop hits","englishShelf"],["Punjabi","Punjabi hits","punjabiShelf"]];for(const [title,term,id] of specs){try{const tracks=await fetchOnline(term);onlineTracks.push(...tracks);renderOnlineShelf(title,tracks,id)}catch(e){const box=$(id);if(box)box.innerHTML='<p class="muted">Catalogue could not load. Check internet and retry.</p>'}}}
+function playOnline(t){if(!t?.previewUrl)return;activeTrack=t;isPlaying=true;$("trackTitle").textContent=t.name;$("trackArtist").textContent=t.artist+" · Preview";$("trackArt").textContent="♫";$("trackArt").style.backgroundImage=t.coverUri?"url("+JSON.stringify(t.coverUri)+")":"";$("playBtn").textContent="Ⅱ";window.AndroidFMBridge?.play?.(t.previewUrl,t.name,t.artist);notify("Playing official preview.");}
+function searchOnline(term){clearTimeout(onlineSearchTimer);if(!term.trim()){$("searchMessage").textContent="Search songs, artists and albums from the online catalogue.";return}$("searchMessage").textContent="Searching worldwide music catalogue…";onlineSearchTimer=setTimeout(async()=>{try{const tracks=await fetchOnline(term);onlineTracks=tracks;$("searchMessage").innerHTML=tracks.length?'<div class="online-track-list">'+tracks.map(onlineCard).join("")+'</div>':"No matching preview found.": "No matching preview found."}catch(e){$("searchMessage").textContent="Catalogue unavailable. Check your internet connection."}},350)}
+
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback))}catch(e){return fallback}};
 let liked=read("mx-music-liked",[]);
 const palette=localStorage.getItem("mx-music-accent")||"violet";document.body.classList.add("accent-"+(palette==="violet"?"violet":palette));if($("accentTheme"))$("accentTheme").value=palette;
@@ -24,12 +33,13 @@ $("exploreBtn").addEventListener("click",()=>showPage("search"));
 $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light");localStorage.setItem("mx-music-theme",document.body.classList.contains("light")?"light":"dark")});
 $("accentTheme").addEventListener("change",()=>{document.body.classList.remove("accent-violet","accent-cyan","accent-rose","accent-amber");document.body.classList.add("accent-"+$("accentTheme").value);localStorage.setItem("mx-music-accent",$("accentTheme").value)});
 if(localStorage.getItem("mx-music-theme")==="light")document.body.classList.add("light");
-$("songSearch").addEventListener("input",()=>{$("searchMessage").textContent="Online search needs an authorized music catalogue provider."});
+$("songSearch").addEventListener("input",()=>searchOnline($("songSearch").value));
 $("creatorForm").addEventListener("submit",e=>{e.preventDefault();const p={name:$("creatorName").value.trim(),bio:$("creatorBio").value.trim(),image:$("creatorImage").value.trim()};if(!p.name){notify("Enter a creator name.");return}try{localStorage.setItem("mx-music-creator-profile",JSON.stringify(p));$("creatorStatus").textContent="Profile saved on this device. Online publishing requires a verified creator account and cloud storage.";notify("Creator profile saved.")}catch(e){notify("Could not save profile.")}});
 try{const p=read("mx-music-creator-profile",null);if(p){$("creatorName").value=p.name||"";$("creatorBio").value=p.bio||"";$("creatorImage").value=p.image||""}}catch(e){}
 $("pickAudio").addEventListener("click",()=>window.AndroidFMBridge?.pickAudio?window.AndroidFMBridge.pickAudio():notify("Audio picker works in the installed APK."));
 $("pickCover").addEventListener("click",()=>window.AndroidFMBridge?.pickCover?window.AndroidFMBridge.pickCover():notify("Cover picker works in the installed APK."));
 $("localTrackList").addEventListener("click",e=>{const b=e.target.closest("[data-local-play]");if(b)playTrack(localTracks[Number(b.dataset.localPlay)])});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-online-play]");if(b){const t=onlineTracks.find(x=>String(x.id)===b.dataset.onlinePlay);if(t)playOnline(t)}});
 $("libraryTracks")?.addEventListener("click",e=>{const b=e.target.closest("[data-uri]");if(b){const t=localTracks.find(x=>x.uri===b.dataset.uri);if(t)playTrack(t)}});
 $("prevBtn").addEventListener("click",()=>{if(localTracks.length)playTrack(localTracks[(activeIndex-1+localTracks.length)%localTracks.length])});
 $("nextBtn").addEventListener("click",()=>{if(localTracks.length)playTrack(localTracks[(activeIndex+1)%localTracks.length])});
@@ -39,6 +49,6 @@ $("closeLyrics").addEventListener("click",()=>$("lyricsSheet").hidden=true);
 $("lyricLanguage").addEventListener("change",showLyrics);
 [["lyricsInputOriginal","original"],["lyricsInputHindi","hi"],["lyricsInputRoman","roman"],["lyricsInputEnglish","en"]].forEach(([id,key])=>$(id).addEventListener("change",()=>{if(!activeTrack){notify("Play one of your local tracks first.");return}activeTrack.lyrics=activeTrack.lyrics||{};activeTrack.lyrics[key]=$(id).value;persist();showLyrics();notify("Lyrics saved on this device.")}));
 $("copyLyrics").addEventListener("click",async()=>{const text=$("lyricsText").innerText.trim();if(!text||text.startsWith("Lyrics are not available")){notify("No lyrics available to copy.");return}try{await navigator.clipboard.writeText(text);notify("Lyrics copied.")}catch(e){const area=document.createElement("textarea");area.value=text;document.body.appendChild(area);area.select();try{document.execCommand("copy");notify("Lyrics copied.")}catch(err){notify("Copy unavailable.")}area.remove()}});
-$("playBtn").addEventListener("click",()=>{if(!activeTrack){notify("Choose one of your local songs first.");return}if(isPlaying){window.AndroidFMBridge?.pause?.();isPlaying=false;$("playBtn").textContent="▶";notify("Playback paused.")}else{playTrack(activeTrack)}});
-renderTracks();renderLibrary();
+$("playBtn").addEventListener("click",()=>{if(!activeTrack){notify("Choose a song first.");return}if(isPlaying){window.AndroidFMBridge?.pause?.();isPlaying=false;$("playBtn").textContent="▶";notify("Playback paused.")}else if(activeTrack.previewUrl){playOnline(activeTrack)}else{playTrack(activeTrack)}});
+renderTracks();renderLibrary();loadMusicHome();
 })();
