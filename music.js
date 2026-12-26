@@ -30,39 +30,50 @@ document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",(
 $("exploreBtn").addEventListener("click",()=>showPage("search"));
 $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("light");localStorage.setItem("mx-music-theme",document.body.classList.contains("light")?"light":"dark")});
 if(localStorage.getItem("mx-music-theme")==="light")document.body.classList.add("light");
+let activeSearchId=0;
+async function fetchWithTimeout(url,ms=12000){
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),ms);
+ try{return await fetch(url,{signal:controller.signal})}finally{clearTimeout(timer)}
+}
 async function searchOpenMusic(term){
  const box=$("onlineResults");if(!box)return;
- const clean=term.trim();
+ const clean=term.trim(), requestId=++activeSearchId;
  if(!clean){box.innerHTML='<p class="muted">Search songs, artists or albums.</p>';return}
  box.innerHTML='<p class="muted">Searching the open music catalogue…</p>';
  try{
-  const safe=clean.replace(/[\\+!^{}\\[\\]():"]/g," ").replace(/\\s+/g," ").trim();
+  const safe=clean.replace(/[+!^{}\\[\\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,90);
   const q='mediatype:audio AND (title:"'+safe+'" OR creator:"'+safe+'")';
-  const params=new URLSearchParams({q,rows:"30",page:"1",output:"json"});
+  const params=new URLSearchParams({q,rows:"12",page:"1",output:"json"});
   ["identifier","title","creator"].forEach(x=>params.append("fl[]",x));
-  const response=await fetch("https://archive.org/advancedsearch.php?"+params.toString());
+  const response=await fetchWithTimeout("https://archive.org/advancedsearch.php?"+params.toString());
   if(!response.ok)throw new Error("Catalogue search failed");
   const docs=(await response.json()).response?.docs||[];
-  const candidates=docs.filter(d=>d.identifier).slice(0,24);
-  const tracks=await Promise.all(candidates.map(async d=>{
+  if(requestId!==activeSearchId)return;
+  if(!docs.length){box.innerHTML='<p class="muted">No catalogue matches. Try a different spelling or a broader search.</p>';return}
+  const candidates=docs.filter(d=>d.identifier).slice(0,12);
+  const tracks=(await Promise.all(candidates.map(async d=>{
    try{
-    const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(d.identifier));
+    const mr=await fetchWithTimeout("https://archive.org/metadata/"+encodeURIComponent(d.identifier));
     if(!mr.ok)return null;
-    const meta=await mr.json(), m=meta.metadata||{};
+    const meta=await mr.json(),m=meta.metadata||{};
     const license=String(m.licenseurl||"").toLowerCase();
-    const permitted=license.includes("creativecommons.org/licenses/by/")||license.includes("creativecommons.org/licenses/by-sa/")||license.includes("creativecommons.org/publicdomain/")||license.includes("creativecommons.org/zero/");
+    const permitted=/creativecommons\.org\/(licenses\/(by|by-sa)|publicdomain|zero)/.test(license);
     if(!permitted)return null;
-    const files=(meta.files||[]).filter(f=>/\\.(mp3|ogg|flac)$/i.test(f.name||"")&&!f.name.includes("__ia_thumb"));
-    files.sort((x,y)=>(/\\.mp3$/i.test(x.name)?0:1)-(/\\.mp3$/i.test(y.name)?0:1));
+    const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
+    files.sort((x,y)=>(/\.mp3$/i.test(x.name)?0:1)-(/\.mp3$/i.test(y.name)?0:1));
     if(!files.length)return null;
-    const file=files[0], path=file.name.split("/").map(encodeURIComponent).join("/");
+    const file=files[0],path=file.name.split("/").map(encodeURIComponent).join("/");
     return {source:"online",name:String(m.title||d.title||"Untitled track"),artist:String(m.creator||d.creator||"Unknown artist"),uri:"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+path,license,identifier:d.identifier};
    }catch(e){return null}
-  }));
-  onlineTracks=tracks.filter(Boolean);
-  if(!onlineTracks.length){box.innerHTML='<p class="muted">No downloadable open-licensed tracks found. Try a broader artist or song search.</p>';return}
-  box.innerHTML=onlineTracks.map((t,i)=>'<div class="library-track online-track"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · Open licence</small></div><div class="track-actions"><button type="button" data-online-play="'+i+'">▶ Play</button><a class="secondary" href="'+esc(t.uri)+'" download target="_blank" rel="noopener">↓ Download</a></div></div>').join("");
- }catch(e){box.innerHTML='<p class="muted">Online catalogue could not be reached. Check internet and try again.</p>'}
+  }))).filter(Boolean);
+  if(requestId!==activeSearchId)return;
+  onlineTracks=tracks;
+  if(!tracks.length){box.innerHTML='<p class="muted">Matches mile, lekin unmein verified open licence aur downloadable audio file nahi mili. Search another artist or keyword.</p>';return}
+  box.innerHTML=tracks.map((t,i)=>'<div class="library-track online-track"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · Open licence</small></div><div class="track-actions"><button type="button" data-online-play="'+i+'">▶ Play</button><a class="secondary" href="'+esc(t.uri)+'" download target="_blank" rel="noopener">↓ Download</a></div></div>').join("");
+ }catch(e){
+  if(requestId!==activeSearchId)return;
+  box.innerHTML='<p class="muted">Catalogue response nahi mila. Internet check karke dobara search karo.</p>';
+ }
 }
 $("songSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>searchOpenMusic($("songSearch").value),550)});
 $("onlineResults").addEventListener("click",e=>{const b=e.target.closest("[data-online-play]");if(b)playTrack(onlineTracks[Number(b.dataset.onlinePlay)])});
