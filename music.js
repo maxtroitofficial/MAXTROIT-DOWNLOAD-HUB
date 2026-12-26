@@ -106,7 +106,7 @@ async function loadHomeMusic(){
    const docs=await archiveItems(shelf.q,80);
    const tracks=await resolveMany(docs.filter(d=>d.identifier),8);
    box._tracks=tracks;
-   box.innerHTML=tracks.length?tracks.map(t=>'<button class="home-track" type="button" data-home-track="'+esc(t.identifier)+'"><img class="home-track-art" src="'+esc(t.cover||"")+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'"><span class="home-track-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+'</small></span><span>▶</span></button>').join(""):'<p class="muted">No matching music tracks available in this category yet.</p>';
+   box.innerHTML=tracks.length?tracks.map(t=>'<button class="home-track" type="button" data-home-track="'+esc(t.identifier)+'"><img class="home-track-art" src="'+esc(t.cover||"")+'" alt="" loading="lazy"><span class="home-track-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+'</small></span><span>▶</span></button>').join(""):'<p class="muted">No matching music tracks available in this category yet.</p>';
   }catch(e){box.innerHTML='<p class="muted">Could not load this section. Retry later.</p>'}
  }
 }
