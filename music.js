@@ -94,7 +94,7 @@ async function searchOpenMusic(term){
   if(requestId!==activeSearchId)return;
   onlineTracks=tracks;
   if(!tracks.length){box.innerHTML='<p class="muted">No matching music track with a playable audio file was found. Try another artist or song.</p>';return}
-  box.innerHTML=tracks.map((t,i)=>'<div class="library-track online-track"><img class="track-cover" src="'+esc(t.cover||"")+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · Open licence</small></div><div class="track-actions"><button type="button" data-online-play="'+i+'">▶ Play</button><a class="secondary" href="'+esc(t.uri)+'" download target="_blank" rel="noopener">↓ Download</a></div></div>').join("");
+  box.innerHTML=tracks.map((t,i)=>'<div class="library-track online-track"><img class="track-cover" src="'+esc(t.cover||"")+'" alt="" loading="lazy"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · Open licence</small></div><div class="track-actions"><button type="button" data-online-play="'+i+'">▶ Play</button><a class="secondary" href="'+esc(t.uri)+'" download target="_blank" rel="noopener">↓ Download</a></div></div>').join("");
  }catch(e){if(requestId===activeSearchId)box.innerHTML='<p class="muted">Music catalogue unavailable. Check internet and retry.</p>'}
 }
 async function loadHomeMusic(){
