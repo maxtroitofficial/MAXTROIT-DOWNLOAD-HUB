@@ -53,8 +53,8 @@ async function resolveOpenTrack(d){
   const raw=d.licenseurl||m.licenseurl||m.license||"";
   const license=String(Array.isArray(raw)?raw[0]:raw).trim();
   if(!OPEN_LICENCE.test(license))return null;
-  const files=(meta.files||[]).filter(f=>/\\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
-  files.sort((x,y)=>(/\\.mp3$/i.test(x.name)?0:1)-(/\\.mp3$/i.test(y.name)?0:1));
+  const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
+  files.sort((x,y)=>(/\.mp3$/i.test(x.name)?0:1)-(/\.mp3$/i.test(y.name)?0:1));
   if(!files.length)return null;
   const file=files[0],path=file.name.split("/").map(encodeURIComponent).join("/");
   return {source:"online",name:String(m.title||d.title||"Untitled track"),artist:String(m.creator||d.creator||"Unknown artist"),uri:"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+path,license,identifier:d.identifier};
