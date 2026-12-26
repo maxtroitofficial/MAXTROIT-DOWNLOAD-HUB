@@ -37,26 +37,37 @@ async function fetchWithTimeout(url,ms=12000){
 }
 const OPEN_LICENCE=/creativecommons\.org\/(licenses\/(by|by-sa|by-nc|by-nc-sa)(\/|$)|publicdomain\/|zero\/)/i;
 async function archiveItems(query,limit=30){
- const p=new URLSearchParams({q:query,rows:String(limit),page:"1",output:"json"});
- ["identifier","title","creator","licenseurl"].forEach(x=>p.append("fl[]",x));
- const r=await fetchWithTimeout("https://archive.org/advancedsearch.php?"+p.toString(),15000);
- if(!r.ok)throw new Error("Catalogue unavailable");
- return (await r.json()).response?.docs||[];
+ const p=new URLSearchParams({q:query,rows:String(limit),page:"1",output:"json",sort:"downloads desc"});
+ ["identifier","title","creator","licenseurl","mediatype"].forEach(x=>p.append("fl[]",x));
+ const r=await fetchWithTimeout("https://archive.org/advancedsearch.php?"+p.toString(),18000);
+ if(!r.ok)throw new Error("Catalogue unavailable ("+r.status+")");
+ const data=await r.json();
+ if(!data.response||!Array.isArray(data.response.docs))throw new Error("Invalid catalogue response");
+ return data.response.docs;
 }
 async function resolveOpenTrack(d){
  try{
-  const mr=await fetchWithTimeout("https://archive.org/metadata/"+encodeURIComponent(d.identifier),12000);
+  const mr=await fetchWithTimeout("https://archive.org/metadata/"+encodeURIComponent(d.identifier),14000);
   if(!mr.ok)return null;
   const meta=await mr.json(),m=meta.metadata||{};
-  const raw=d.licenseurl||m.licenseurl||"";
+  const raw=d.licenseurl||m.licenseurl||m.license||"";
   const license=String(Array.isArray(raw)?raw[0]:raw).trim();
   if(!OPEN_LICENCE.test(license))return null;
-  const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
-  files.sort((x,y)=>(/\.mp3$/i.test(x.name)?0:1)-(/\.mp3$/i.test(y.name)?0:1));
+  const files=(meta.files||[]).filter(f=>/\\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
+  files.sort((x,y)=>(/\\.mp3$/i.test(x.name)?0:1)-(/\\.mp3$/i.test(y.name)?0:1));
   if(!files.length)return null;
   const file=files[0],path=file.name.split("/").map(encodeURIComponent).join("/");
   return {source:"online",name:String(m.title||d.title||"Untitled track"),artist:String(m.creator||d.creator||"Unknown artist"),uri:"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+path,license,identifier:d.identifier};
  }catch(e){return null}
+}
+async function resolveMany(docs,max=8){
+ const tracks=[];
+ for(let i=0;i<docs.length;i+=max){
+  const batch=await Promise.all(docs.slice(i,i+max).map(resolveOpenTrack));
+  tracks.push(...batch.filter(Boolean));
+  if(tracks.length>=12)break;
+ }
+ return tracks.slice(0,12);
 }
 function renderOnlineList(box,tracks){
  if(!tracks.length){box.innerHTML='<p class="muted">Abhi is section mein tracks nahi mile. Thodi der baad refresh karo.</p>';return}
@@ -72,7 +83,7 @@ async function searchOpenMusic(term){
   const docs=await archiveItems('mediatype:audio AND (title:('+safe+') OR creator:('+safe+'))',60);
   if(requestId!==activeSearchId)return;
   const candidates=docs.filter(d=>d.identifier);
-  const tracks=(await Promise.all(candidates.map(resolveOpenTrack))).filter(Boolean);
+  const tracks=await resolveMany(candidates,8);
   if(requestId!==activeSearchId)return;
   onlineTracks=tracks;renderOnlineList(box,tracks);
   if(!tracks.length)box.innerHTML='<p class="muted">Is naam par playable open-licensed track nahi mila. Dusra song ya artist search karo.</p>';
@@ -85,7 +96,7 @@ async function loadHomeMusic(){
   box.innerHTML='<p class="muted">Loading tracks…</p>';
   try{
    const docs=await archiveItems(shelf.q,50);
-   const tracks=(await Promise.all(docs.filter(d=>d.identifier).slice(0,30).map(resolveOpenTrack))).filter(Boolean).slice(0,12);
+   const tracks=await resolveMany(docs.filter(d=>d.identifier),8);
    box.innerHTML=tracks.length?tracks.map((t,i)=>'<button class="home-track" type="button" data-home-track="'+esc(t.identifier)+'"><span class="home-track-art">♫</span><span class="home-track-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+'</small></span><span>▶</span></button>').join(""):'<p class="muted">More tracks will appear when catalogue results are available.</p>';
    box._tracks=tracks;
   }catch(e){box.innerHTML='<p class="muted">Could not load this section. Retry later.</p>'}
