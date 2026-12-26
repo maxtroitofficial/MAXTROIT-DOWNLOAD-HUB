@@ -41,7 +41,7 @@ async function searchOpenMusic(term){
  if(!clean){box.innerHTML='<p class="muted">Search songs, artists or albums.</p>';return}
  box.innerHTML='<p class="muted">Searching the open music catalogue…</p>';
  try{
-  const safe=clean.replace(/[+!^{}\\[\\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,90);
+  const safe=clean.replace(/[+!^{}\[\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,90);
   const q='mediatype:audio AND (title:"'+safe+'" OR creator:"'+safe+'")';
   const params=new URLSearchParams({q,rows:"12",page:"1",output:"json"});
   ["identifier","title","creator"].forEach(x=>params.append("fl[]",x));
