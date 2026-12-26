@@ -80,7 +80,9 @@ async function searchOpenMusic(term){
  box.innerHTML='<p class="muted">Searching music…</p>';
  try{
   const safe=clean.replace(/[+!^{}\[\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,90);
-  const docs=await archiveItems('mediatype:audio AND (title:('+safe+') OR creator:('+safe+'))',60);
+  let docs=[];
+  try{docs=await archiveItems('mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (title:('+safe+') OR creator:('+safe+'))',100)}
+  catch(first){docs=await archiveItems('mediatype:audio AND (title:('+safe+') OR creator:('+safe+'))',100)}
   if(requestId!==activeSearchId)return;
   const candidates=docs.filter(d=>d.identifier);
   const tracks=await resolveMany(candidates,8);
@@ -90,7 +92,7 @@ async function searchOpenMusic(term){
  }catch(e){if(requestId===activeSearchId)box.innerHTML='<p class="muted">Music catalogue abhi respond nahi kar raha. Internet check karke retry karo.</p>'}
 }
 async function loadHomeMusic(){
- const shelves=[{id:"homeTrending",label:"Popular right now",q:'mediatype:audio AND (subject:music OR subject:song) AND year:[2020 TO 2026]'},{id:"homeHindi",label:"Hindi & Indian sounds",q:'mediatype:audio AND (subject:hindi OR subject:indian OR subject:bollywood)'},{id:"homeChill",label:"Chill & instrumental",q:'mediatype:audio AND (subject:instrumental OR subject:ambient OR subject:chill)'}];
+ const shelves=[{id:"homeTrending",label:"Popular right now",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:music OR subject:song OR subject:audio)'},{id:"homeHindi",label:"Hindi & Indian sounds",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:hindi OR subject:indian OR subject:india)'},{id:"homeChill",label:"Chill & instrumental",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:instrumental OR subject:ambient OR subject:chill OR subject:relax)'}];
  for(const shelf of shelves){
   const box=$(shelf.id);if(!box)continue;
   box.innerHTML='<p class="muted">Loading tracks…</p>';
