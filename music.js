@@ -42,22 +42,24 @@ async function searchOpenMusic(term){
  box.innerHTML='<p class="muted">Searching the open music catalogue…</p>';
  try{
   const safe=clean.replace(/[+!^{}\[\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,90);
-  const q='mediatype:audio AND (title:"'+safe+'" OR creator:"'+safe+'")';
-  const params=new URLSearchParams({q,rows:"12",page:"1",output:"json"});
-  ["identifier","title","creator"].forEach(x=>params.append("fl[]",x));
-  const response=await fetchWithTimeout("https://archive.org/advancedsearch.php?"+params.toString());
+  const licenceQuery='(licenseurl:http*creativecommons.org/licenses/by/* OR licenseurl:http*creativecommons.org/licenses/by-sa/* OR licenseurl:http*creativecommons.org/publicdomain/* OR licenseurl:http*creativecommons.org/zero/*)';
+  const q='mediatype:audio AND (title:"'+safe+'" OR creator:"'+safe+'") AND '+licenceQuery;
+  const params=new URLSearchParams({q,rows:"50",page:"1",output:"json"});
+  ["identifier","title","creator","licenseurl"].forEach(x=>params.append("fl[]",x));
+  const response=await fetchWithTimeout("https://archive.org/advancedsearch.php?"+params.toString(),15000);
   if(!response.ok)throw new Error("Catalogue search failed");
   const docs=(await response.json()).response?.docs||[];
   if(requestId!==activeSearchId)return;
-  if(!docs.length){box.innerHTML='<p class="muted">No catalogue matches. Try a different spelling or a broader search.</p>';return}
-  const candidates=docs.filter(d=>d.identifier).slice(0,12);
+  if(!docs.length){box.innerHTML='<p class="muted">Is naam ke liye open-licensed audio nahi mila. Artist ya song ka doosra naam try karo.</p>';return}
+  const candidates=docs.filter(d=>d.identifier).slice(0,35);
   const tracks=(await Promise.all(candidates.map(async d=>{
    try{
-    const mr=await fetchWithTimeout("https://archive.org/metadata/"+encodeURIComponent(d.identifier));
+    const mr=await fetchWithTimeout("https://archive.org/metadata/"+encodeURIComponent(d.identifier),12000);
     if(!mr.ok)return null;
     const meta=await mr.json(),m=meta.metadata||{};
-    const license=String(m.licenseurl||"").toLowerCase();
-    const permitted=/creativecommons\.org\/(licenses\/(by|by-sa)|publicdomain|zero)/.test(license);
+    const rawLicense=d.licenseurl||m.licenseurl||"";
+    const license=String(Array.isArray(rawLicense)?rawLicense[0]:rawLicense).toLowerCase().trim();
+    const permitted=/creativecommons\.org\/(licenses\/by(-sa)?\/|publicdomain\/|zero\/)/.test(license);
     if(!permitted)return null;
     const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
     files.sort((x,y)=>(/\.mp3$/i.test(x.name)?0:1)-(/\.mp3$/i.test(y.name)?0:1));
@@ -68,7 +70,7 @@ async function searchOpenMusic(term){
   }))).filter(Boolean);
   if(requestId!==activeSearchId)return;
   onlineTracks=tracks;
-  if(!tracks.length){box.innerHTML='<p class="muted">Matches mile, lekin unmein verified open licence aur downloadable audio file nahi mili. Search another artist or keyword.</p>';return}
+  if(!tracks.length){box.innerHTML='<p class="muted">Open licence wale matches mile, lekin playable MP3/OGG/FLAC file nahi mili. Doosra search try karo.</p>';return}
   box.innerHTML=tracks.map((t,i)=>'<div class="library-track online-track"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · Open licence</small></div><div class="track-actions"><button type="button" data-online-play="'+i+'">▶ Play</button><a class="secondary" href="'+esc(t.uri)+'" download target="_blank" rel="noopener">↓ Download</a></div></div>').join("");
  }catch(e){
   if(requestId!==activeSearchId)return;
