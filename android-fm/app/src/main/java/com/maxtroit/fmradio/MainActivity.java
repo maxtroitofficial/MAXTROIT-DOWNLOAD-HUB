@@ -7,8 +7,6 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.provider.MediaStore;
-import android.database.Cursor;
-import android.Manifest;
 import android.os.Build;
 import android.os.Bundle;
 import android.content.pm.PackageManager;
@@ -33,7 +31,6 @@ public class MainActivity extends Activity {
  private static final String TAG="FMRadio";
  private static final int NOTIFICATION_PERMISSION_REQUEST=4102;
  private static final int AUDIO_PICK_REQUEST=4103;
- private static final int AUDIO_PERMISSION_REQUEST=4105;
  private static final int COVER_PICK_REQUEST=4104;
  private WebView webView;
  private WebViewAssetLoader assetLoader;
@@ -56,30 +53,6 @@ public class MainActivity extends Activity {
     // while ExoPlayer is still preparing a slow radio stream.
     MainActivity.this.startService(i);
    } catch(Exception e) { Log.e(TAG,"Could not start radio service",e); }
-  }
-  @JavascriptInterface public String getDeviceSongs() {
-   if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.READ_MEDIA_AUDIO)!=PackageManager.PERMISSION_GRANTED) {
-    runOnUiThread(()->requestPermissions(new String[]{Manifest.permission.READ_MEDIA_AUDIO},AUDIO_PERMISSION_REQUEST));
-    return "[]";
-   }
-   if(Build.VERSION.SDK_INT<33 && Build.VERSION.SDK_INT>=23 && checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)!=PackageManager.PERMISSION_GRANTED) {
-    runOnUiThread(()->requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},AUDIO_PERMISSION_REQUEST));
-    return "[]";
-   }
-   org.json.JSONArray out=new org.json.JSONArray();
-   String[] projection={MediaStore.Audio.Media._ID,MediaStore.Audio.Media.TITLE,MediaStore.Audio.Media.ARTIST,MediaStore.Audio.Media.ALBUM};
-   String selection=MediaStore.Audio.Media.IS_MUSIC+" != 0";
-   try(Cursor c=getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,projection,selection,null,MediaStore.Audio.Media.TITLE+" COLLATE NOCASE ASC")) {
-    if(c!=null) while(c.moveToNext()) {
-     long id=c.getLong(0); String title=c.getString(1); String artist=c.getString(2); String album=c.getString(3);
-     Uri uri=Uri.withAppendedPath(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,String.valueOf(id));
-     org.json.JSONObject item=new org.json.JSONObject();
-     item.put("uri",uri.toString());item.put("name",title==null||title.trim().isEmpty()?"Unknown track":title);
-     item.put("artist",artist==null?"Unknown artist":artist);item.put("album",album==null?"":album);
-     out.put(item);
-    }
-   } catch(Exception e) { Log.e(TAG,"Could not scan device music",e); }
-   return out.toString();
   }
   @JavascriptInterface public void pickAudio() {
    runOnUiThread(()->{try { Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.addCategory(Intent.CATEGORY_OPENABLE);pick.setType("audio/*");pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(pick,AUDIO_PICK_REQUEST); } catch(Exception e) { Log.e(TAG,"Could not open audio picker",e); }});
@@ -195,13 +168,6 @@ public class MainActivity extends Activity {
     }).setNegativeButton("Close",null).show();
    file.delete();
   } catch(Exception e) { Log.e(TAG,"Could not read previous crash report",e); }
- }
-
- @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults) {
-  super.onRequestPermissionsResult(requestCode,permissions,grantResults);
-  if(requestCode==AUDIO_PERMISSION_REQUEST && webView!=null) {
-   webView.evaluateJavascript("window.onDeviceSongsPermission && window.onDeviceSongsPermission("+(grantResults.length>0 && grantResults[0]==PackageManager.PERMISSION_GRANTED)+")",null);
-  }
  }
 
  @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
