@@ -10,6 +10,23 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function persist(){try{localStorage.setItem("mx-music-local-tracks",JSON.stringify(localTracks))}catch(e){notify("Phone storage is full; changes could not be saved.")}}
 function showPage(name){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===name));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));window.scrollTo({top:0,behavior:"smooth"})}
 function renderTracks(){const box=$("localTrackList");if(!box)return;if(!localTracks.length){box.innerHTML='<span class="muted">No local songs added yet.</span>';return}box.innerHTML=localTracks.map((t,i)=>'<div class="local-track"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist||"On this device")+'</small></div><button type="button" data-local-play="'+i+'">▶ Play</button></div>').join("")}
+
+function renderDeviceTracks(){
+ const box=$("deviceTrackList");if(!box)return;
+ if(!localTracks.length){box.innerHTML='<p class="muted">No music found. Tap Scan or allow audio access.</p>';return}
+ box.innerHTML=localTracks.map((t,i)=>'<button class="library-track" type="button" data-device-play="'+i+'"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist||"Unknown artist")+(t.album?" · "+esc(t.album):"")+'</small></button>').join("");
+}
+function scanDeviceSongs(){
+ if(!window.AndroidFMBridge?.getDeviceSongs){renderDeviceTracks();return}
+ try{
+  const found=JSON.parse(window.AndroidFMBridge.getDeviceSongs()||"[]");
+  const byUri=new Map(localTracks.map(t=>[t.uri,t]));
+  found.forEach(t=>{if(t&&t.uri&&t.uri.startsWith("content://"))byUri.set(t.uri,{...(byUri.get(t.uri)||{}),...t,lyrics:(byUri.get(t.uri)||{}).lyrics||{}})});
+  localTracks=Array.from(byUri.values());persist();renderTracks();renderDeviceTracks();
+  if(found.length)notify(found.length+" phone songs found.");
+ }catch(e){renderDeviceTracks();notify("Could not scan phone songs.");}
+}
+window.onDeviceSongsPermission=granted=>{if(granted)scanDeviceSongs();else notify("Allow music access to show phone songs.");};
 function showLyrics(){const l=activeTrack?.lyrics||{};const lang=$("lyricLanguage").value;const value=l[lang]||l.original||"";$("lyricsText").textContent=value||"Lyrics are not available for this track.";const map=[["lyricsInputOriginal","original"],["lyricsInputHindi","hi"],["lyricsInputRoman","roman"],["lyricsInputEnglish","en"]];map.forEach(([id,k])=>{if($(id))$(id).value=l[k]||""})}
 function playTrack(t){if(!t)return;activeTrack=t;activeIndex=localTracks.indexOf(t);recent=[t.name,...recent.filter(x=>x!==t.name)].slice(0,20);localStorage.setItem("mx-music-recent",JSON.stringify(recent));$("recentCount").textContent=recent.length?recent.slice(0,3).join(", "):"No listening history yet";$("trackTitle").textContent=t.name;$("trackArtist").textContent=t.artist||"On this device";const art=document.querySelector(".track-art");art.textContent="♫";$("likeBtn").textContent=liked.includes(t.uri)?"♥":"♡";if(window.AndroidFMBridge?.playLocal){window.AndroidFMBridge.playLocal(t.uri,t.name,t.artist||"On this device");notify("Playing "+t.name)}else notify("Local playback requires the installed Android APK.");}
 window.onNativeAudioSelected=uri=>{if(!uri||!uri.startsWith("content://")){notify("Audio file could not be opened.");return}const name=$("localSongTitle").value.trim()||"Local track "+(localTracks.length+1);const artist=$("localSongArtist").value.trim()||"On this device";const album=$("localSongAlbum").value.trim();const track={uri,name,artist,album,coverUri:pendingCoverUri,lyrics:{}};localTracks.push(track);persist();renderTracks();$("trackTitle").textContent=name;$("trackArtist").textContent=artist;$("localCoverStatus").textContent="No cover image selected";$("localSongTitle").value="";$("localSongArtist").value="";$("localSongAlbum").value="";pendingCoverUri="";notify("Song added to this device.")};
@@ -35,5 +52,5 @@ $("lyricLanguage").addEventListener("change",showLyrics);
 [["lyricsInputOriginal","original"],["lyricsInputHindi","hi"],["lyricsInputRoman","roman"],["lyricsInputEnglish","en"]].forEach(([id,key])=>$(id).addEventListener("change",()=>{if(!activeTrack){notify("Play one of your local tracks first.");return}activeTrack.lyrics=activeTrack.lyrics||{};activeTrack.lyrics[key]=$(id).value;persist();showLyrics();notify("Lyrics saved on this device.")}));
 $("copyLyrics").addEventListener("click",async()=>{const text=$("lyricsText").innerText.trim();if(!text||text.startsWith("Lyrics are not available")){notify("No lyrics available to copy.");return}try{await navigator.clipboard.writeText(text);notify("Lyrics copied.")}catch(e){const area=document.createElement("textarea");area.value=text;document.body.appendChild(area);area.select();try{document.execCommand("copy");notify("Lyrics copied.")}catch(err){notify("Copy unavailable.")}area.remove()}});
 $("playBtn").addEventListener("click",()=>{if(!activeTrack){notify("Choose one of your local songs first.");return}if(window.AndroidFMBridge?.playLocal){window.AndroidFMBridge.playLocal(activeTrack.uri,activeTrack.name,activeTrack.artist||"On this device");notify("Playing "+activeTrack.name)}else notify("Playback requires the installed Android APK.")});
-renderTracks();
+renderTracks();renderDeviceTracks();scanDeviceSongs();
 })();
