@@ -79,7 +79,7 @@ async function resolveMany(docs,max=8){
  return tracks.slice(0,12);
 }
 function musicQuery(term){
- const safe=term.replace(/[+!^{}\\[\\]():"]/g," ").replace(/\\s+/g," ").trim().slice(0,70);
+ const safe=term.replace(/[+!^{}\[\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,70);
  return 'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (title:('+safe+') OR creator:('+safe+') OR subject:('+safe+'))';
 }
 async function searchOpenMusic(term){
@@ -89,20 +89,34 @@ async function searchOpenMusic(term){
  box.innerHTML='<p class="muted">Searching music…</p>';
  try{
   const docs=await archiveItems(musicQuery(clean),100);
+  if(requestId!==activeSearchId)return;
+  const tracks=await resolveMany(docs.filter(d=>d.identifier),8);
+  if(requestId!==activeSearchId)return;
+  onlineTracks=tracks;
+  if(!tracks.length){box.innerHTML='<p class="muted">No matching music track with a playable audio file was found. Try another artist or song.</p>';return}
+  box.innerHTML=tracks.map((t,i)=>'<div class="library-track online-track"><img class="track-cover" src="'+esc(t.cover||"")+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · Open licence</small></div><div class="track-actions"><button type="button" data-online-play="'+i+'">▶ Play</button><a class="secondary" href="'+esc(t.uri)+'" download target="_blank" rel="noopener">↓ Download</a></div></div>').join("");
+ }catch(e){if(requestId===activeSearchId)box.innerHTML='<p class="muted">Music catalogue unavailable. Check internet and retry.</p>'}
+}
+async function loadHomeMusic(){
+ const shelves=[{id:"homeTrending",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:music OR subject:song OR subject:instrumental)'},{id:"homeHindi",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:hindi OR subject:indian OR subject:bollywood)'},{id:"homeChill",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:instrumental OR subject:ambient OR subject:chill OR subject:relax)'}];
+ for(const shelf of shelves){
+  const box=$(shelf.id);if(!box)continue;
+  box.innerHTML='<p class="muted">Loading tracks…</p>';
+  try{
+   const docs=await archiveItems(shelf.q,80);
    const tracks=await resolveMany(docs.filter(d=>d.identifier),8);
-   box.innerHTML=tracks.length?tracks.map((t,i)=>'<button class="home-track" type="button" data-home-track="'+esc(t.identifier)+'"><img class="home-track-art" src="'+esc(t.cover||"")+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="home-track-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+'</small></span><span>▶</span></button>').join(""):'<p class="muted">More tracks will appear when catalogue results are available.</p>';
    box._tracks=tracks;
+   box.innerHTML=tracks.length?tracks.map(t=>'<button class="home-track" type="button" data-home-track="'+esc(t.identifier)+'"><img class="home-track-art" src="'+esc(t.cover||"")+'" alt="" loading="lazy" onerror="this.style.display=\\'none\\'"><span class="home-track-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+'</small></span><span>▶</span></button>').join(""):'<p class="muted">No matching music tracks available in this category yet.</p>';
   }catch(e){box.innerHTML='<p class="muted">Could not load this section. Retry later.</p>'}
  }
 }
 document.addEventListener("click",e=>{
  const item=e.target.closest("[data-home-track]");if(!item)return;
  const id=item.dataset.homeTrack;
- const shelf=item.closest(".home-shelf")?.querySelector(".home-track-list");
+ const shelf=item.closest(".home-track-list");
  const track=shelf?._tracks?.find(t=>t.identifier===id);
  if(track){onlineTracks=shelf._tracks;playTrack(track)}
 });
-
 $("songSearch").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>searchOpenMusic($("songSearch").value),550)});
 $("onlineResults").addEventListener("click",e=>{const b=e.target.closest("[data-online-play]");if(b)playTrack(onlineTracks[Number(b.dataset.onlinePlay)])});
 loadHomeMusic();
