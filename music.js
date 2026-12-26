@@ -18,7 +18,7 @@ function playTrack(t){
  recent=[t.name,...recent.filter(x=>x!==t.name)].slice(0,20);localStorage.setItem("mx-music-recent",JSON.stringify(recent));
  $("recentCount").textContent=recent.length?recent.slice(0,3).join(", "):"No listening history yet";
  $("trackTitle").textContent=t.name;$("trackArtist").textContent=t.artist||"Unknown artist";
- $("trackArt").textContent="♫";$("likeBtn").textContent=liked.includes(t.uri)?"♥":"♡";
+ $("trackArt").innerHTML=t.cover?'<img src="'+esc(t.cover)+'" alt="">':"♫";$("likeBtn").textContent=liked.includes(t.uri)?"♥":"♡";
  if(t.source==="online"&&window.AndroidFMBridge?.play){window.AndroidFMBridge.play(t.uri,t.name,t.artist||"Creative Commons audio");notify("Playing "+t.name)}
  else if(t.source!=="online"&&window.AndroidFMBridge?.playLocal){window.AndroidFMBridge.playLocal(t.uri,t.name,t.artist||"On this device");notify("Playing "+t.name)}
  else notify("Playback requires the installed Android APK.");
@@ -36,28 +36,37 @@ async function fetchWithTimeout(url,ms=12000){
  try{return await fetch(url,{signal:controller.signal})}finally{clearTimeout(timer)}
 }
 const OPEN_LICENCE=/creativecommons\.org\/(licenses\/(by|by-sa|by-nc|by-nc-sa)(\/|$)|publicdomain\/|zero\/)/i;
-async function archiveItems(query,limit=30){
+async function archiveItems(query,limit=40){
  const p=new URLSearchParams({q:query,rows:String(limit),page:"1",output:"json",sort:"downloads desc"});
- ["identifier","title","creator","licenseurl","mediatype"].forEach(x=>p.append("fl[]",x));
+ ["identifier","title","creator","licenseurl","mediatype","collection","subject","year"].forEach(x=>p.append("fl[]",x));
  const r=await fetchWithTimeout("https://archive.org/advancedsearch.php?"+p.toString(),18000);
  if(!r.ok)throw new Error("Catalogue unavailable ("+r.status+")");
  const data=await r.json();
  if(!data.response||!Array.isArray(data.response.docs))throw new Error("Invalid catalogue response");
  return data.response.docs;
 }
+const isMusicRecord=d=>{
+ const meta=[d.title,d.creator,...(Array.isArray(d.subject)?d.subject:[d.subject||""])].join(" ").toLowerCase();
+ const bad=/\\b(lecture|sermon|speech|interview|conversation|audiobook|audio book|podcast|radio show|oral history|meeting|conference|classroom|lesson|tutorial|news report|testimony)\\b/i;
+ const good=/\\b(song|music|musical|soundtrack|album|single|instrumental|remix|karaoke|cover version|live performance|singer|band|orchestra|piano|guitar|jazz|rock|pop|hip.?hop|classical|folk|devotional|bhajan)\\b/i;
+ return !bad.test(meta)&&good.test(meta);
+};
 async function resolveOpenTrack(d){
  try{
+  if(!isMusicRecord(d))return null;
   const mr=await fetchWithTimeout("https://archive.org/metadata/"+encodeURIComponent(d.identifier),14000);
   if(!mr.ok)return null;
   const meta=await mr.json(),m=meta.metadata||{};
   const raw=d.licenseurl||m.licenseurl||m.license||"";
   const license=String(Array.isArray(raw)?raw[0]:raw).trim();
   if(!OPEN_LICENCE.test(license))return null;
-  const files=(meta.files||[]).filter(f=>/\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
-  files.sort((x,y)=>(/\.mp3$/i.test(x.name)?0:1)-(/\.mp3$/i.test(y.name)?0:1));
+  const files=(meta.files||[]).filter(f=>/\\.(mp3|ogg|flac)$/i.test(f.name||"")&&!String(f.name).includes("__ia_thumb"));
+  files.sort((x,y)=>(/\\.mp3$/i.test(x.name)?0:1)-(/\\.mp3$/i.test(y.name)?0:1));
   if(!files.length)return null;
   const file=files[0],path=file.name.split("/").map(encodeURIComponent).join("/");
-  return {source:"online",name:String(m.title||d.title||"Untitled track"),artist:String(m.creator||d.creator||"Unknown artist"),uri:"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+path,license,identifier:d.identifier};
+  const imageFile=(meta.files||[]).find(f=>/\\.(jpg|jpeg|png)$/i.test(f.name||"")&&!/thumb|__ia_thumb/i.test(f.name));
+  const cover=imageFile?"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+imageFile.name.split("/").map(encodeURIComponent).join("/"):"https://archive.org/services/img/"+encodeURIComponent(d.identifier);
+  return {source:"online",name:String(m.title||d.title||"Untitled track"),artist:String(m.creator||d.creator||"Unknown artist"),uri:"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+path,cover,license,identifier:d.identifier};
  }catch(e){return null}
 }
 async function resolveMany(docs,max=8){
@@ -69,9 +78,9 @@ async function resolveMany(docs,max=8){
  }
  return tracks.slice(0,12);
 }
-function renderOnlineList(box,tracks){
- if(!tracks.length){box.innerHTML='<p class="muted">Abhi is section mein tracks nahi mile. Thodi der baad refresh karo.</p>';return}
- box.innerHTML=tracks.map((t,i)=>'<div class="library-track online-track"><div><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+' · Open licence</small></div><div class="track-actions"><button type="button" data-online-play="'+i+'">▶ Play</button><a class="secondary" href="'+esc(t.uri)+'" download target="_blank" rel="noopener">↓ Download</a></div></div>').join("");
+function musicQuery(term){
+ const safe=term.replace(/[+!^{}\\[\\]():"]/g," ").replace(/\\s+/g," ").trim().slice(0,70);
+ return 'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (title:('+safe+') OR creator:('+safe+') OR subject:('+safe+'))';
 }
 async function searchOpenMusic(term){
  const box=$("onlineResults");if(!box)return;
@@ -79,27 +88,9 @@ async function searchOpenMusic(term){
  if(!clean){box.innerHTML='<p class="muted">Search songs, artists or albums.</p>';return}
  box.innerHTML='<p class="muted">Searching music…</p>';
  try{
-  const safe=clean.replace(/[+!^{}\[\]():"]/g," ").replace(/\s+/g," ").trim().slice(0,90);
-  let docs=[];
-  try{docs=await archiveItems('mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (title:('+safe+') OR creator:('+safe+'))',100)}
-  catch(first){docs=await archiveItems('mediatype:audio AND (title:('+safe+') OR creator:('+safe+'))',100)}
-  if(requestId!==activeSearchId)return;
-  const candidates=docs.filter(d=>d.identifier);
-  const tracks=await resolveMany(candidates,8);
-  if(requestId!==activeSearchId)return;
-  onlineTracks=tracks;renderOnlineList(box,tracks);
-  if(!tracks.length)box.innerHTML='<p class="muted">Is naam par playable open-licensed track nahi mila. Dusra song ya artist search karo.</p>';
- }catch(e){if(requestId===activeSearchId)box.innerHTML='<p class="muted">Music catalogue abhi respond nahi kar raha. Internet check karke retry karo.</p>'}
-}
-async function loadHomeMusic(){
- const shelves=[{id:"homeTrending",label:"Popular right now",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:music OR subject:song OR subject:audio)'},{id:"homeHindi",label:"Hindi & Indian sounds",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:hindi OR subject:indian OR subject:india)'},{id:"homeChill",label:"Chill & instrumental",q:'mediatype:audio AND licenseurl:(http*by* OR http*zero* OR http*publicdomain*) AND (subject:instrumental OR subject:ambient OR subject:chill OR subject:relax)'}];
- for(const shelf of shelves){
-  const box=$(shelf.id);if(!box)continue;
-  box.innerHTML='<p class="muted">Loading tracks…</p>';
-  try{
-   const docs=await archiveItems(shelf.q,50);
+  const docs=await archiveItems(musicQuery(clean),100);
    const tracks=await resolveMany(docs.filter(d=>d.identifier),8);
-   box.innerHTML=tracks.length?tracks.map((t,i)=>'<button class="home-track" type="button" data-home-track="'+esc(t.identifier)+'"><span class="home-track-art">♫</span><span class="home-track-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+'</small></span><span>▶</span></button>').join(""):'<p class="muted">More tracks will appear when catalogue results are available.</p>';
+   box.innerHTML=tracks.length?tracks.map((t,i)=>'<button class="home-track" type="button" data-home-track="'+esc(t.identifier)+'"><img class="home-track-art" src="'+esc(t.cover||"")+'" alt="" loading="lazy" onerror="this.style.display=\'none\'"><span class="home-track-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(t.artist)+'</small></span><span>▶</span></button>').join(""):'<p class="muted">More tracks will appear when catalogue results are available.</p>';
    box._tracks=tracks;
   }catch(e){box.innerHTML='<p class="muted">Could not load this section. Retry later.</p>'}
  }
