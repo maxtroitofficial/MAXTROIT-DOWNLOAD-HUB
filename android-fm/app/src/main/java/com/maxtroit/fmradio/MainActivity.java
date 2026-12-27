@@ -1,9 +1,9 @@
 package com.maxtroit.fmradio;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Intent;
+import android.content.ClipboardManager;
+import android.content.ClipData;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
 
 
  private void logLifecycle(String event) {
-  String line=System.currentTimeMillis()+" "+event+" sdk="+Build.VERSION.SDK_INT+" model="+Build.MODEL+"\\n";
+  String line=System.currentTimeMillis()+" "+event+" sdk="+Build.VERSION.SDK_INT+" model="+Build.MODEL+"\n";
   File file=new File(getFilesDir(),"fm-lifecycle.log");
   try {
    java.io.FileOutputStream out=new java.io.FileOutputStream(file,true);

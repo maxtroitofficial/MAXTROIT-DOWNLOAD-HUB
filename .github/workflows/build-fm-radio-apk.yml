@@ -44,10 +44,11 @@ jobs:
       - name: Build standalone FM Radio APK
         working-directory: android-fm
         run: gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/FM-Radio.apk
 
       - name: Verify standalone FM assets are bundled
         run: |
-          APK="android-fm/app/build/outputs/apk/debug/app-debug.apk"
+          APK="android-fm/app/build/outputs/apk/debug/FM-Radio.apk"
           test -f "$APK"
           unzip -l "$APK" | grep -E 'assets/(fm-app.html|fm.js|fm.css)'
           if unzip -l "$APK" | grep -E 'assets/(index.html|admin.html)'; then
@@ -59,7 +60,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FM-Radio-Android-APK
-          path: android-fm/app/build/outputs/apk/debug/app-debug.apk
+          path: android-fm/app/build/outputs/apk/debug/FM-Radio.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -72,6 +73,6 @@ jobs:
             Standalone FM Radio app for Android.
             Includes the FM Radio player only; the MY DOWNLOAD HUB website and Admin Panel are separate.
             This is a debug-signed APK for direct testing, not a Play Store production release.
-          files: android-fm/app/build/outputs/apk/debug/app-debug.apk
+          files: android-fm/app/build/outputs/apk/debug/FM-Radio.apk
           overwrite_files: true
           make_latest: false

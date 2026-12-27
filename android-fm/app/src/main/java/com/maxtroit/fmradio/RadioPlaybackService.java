@@ -97,17 +97,20 @@ public class RadioPlaybackService extends MediaSessionService {
     String action=intent.getAction();
     if(ACTION_PLAY.equals(action)) {
      String url=intent.getStringExtra(EXTRA_URL);
-     if(url!=null && url.startsWith("https://")) {
+     boolean local=intent.getBooleanExtra("is_local_audio",false);
+     boolean allowed=url!=null && (url.startsWith("https://") || (local && url.startsWith("content://")));
+     if(allowed) {
       MediaMetadata metadata=new MediaMetadata.Builder()
        .setTitle(intent.getStringExtra(EXTRA_TITLE))
        .setArtist(intent.getStringExtra(EXTRA_SUBTITLE))
+       .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
        .build();
       MediaItem item=new MediaItem.Builder().setUri(Uri.parse(url)).setMediaMetadata(metadata).build();
       player.setMediaItem(item);
       player.prepare();
       player.play();
      } else {
-      Log.w("FMRadio","Rejected non-HTTPS station URL");
+      Log.w("FMRadio","Rejected unsupported media URI");
      }
     } else if(ACTION_PAUSE.equals(action)) {
      if(player!=null)player.pause();
