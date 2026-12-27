@@ -1,12 +1,9 @@
 package com.maxtroit.fmradio;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
-import android.provider.MediaStore;
 import android.os.Build;
 import android.os.Bundle;
 import android.content.pm.PackageManager;
@@ -30,8 +27,6 @@ import androidx.webkit.WebViewAssetLoader;
 public class MainActivity extends Activity {
  private static final String TAG="FMRadio";
  private static final int NOTIFICATION_PERMISSION_REQUEST=4102;
- private static final int AUDIO_PICK_REQUEST=4103;
- private static final int COVER_PICK_REQUEST=4104;
  private WebView webView;
  private WebViewAssetLoader assetLoader;
  private boolean pendingRendererRecovery=false;
@@ -53,15 +48,6 @@ public class MainActivity extends Activity {
     // while ExoPlayer is still preparing a slow radio stream.
     MainActivity.this.startService(i);
    } catch(Exception e) { Log.e(TAG,"Could not start radio service",e); }
-  }
-  @JavascriptInterface public void pickAudio() {
-   runOnUiThread(()->{try { Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.addCategory(Intent.CATEGORY_OPENABLE);pick.setType("audio/*");pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(pick,AUDIO_PICK_REQUEST); } catch(Exception e) { Log.e(TAG,"Could not open audio picker",e); }});
-  }
-  @JavascriptInterface public void pickCover() {
-   runOnUiThread(()->{try { Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.addCategory(Intent.CATEGORY_OPENABLE);pick.setType("image/*");pick.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(pick,COVER_PICK_REQUEST); } catch(Exception e) { Log.e(TAG,"Could not open cover picker",e); }});
-  }
-  @JavascriptInterface public void playLocal(String uri,String title,String artist) {
-   try { Uri u=Uri.parse(uri==null?"":uri);if(!"content".equalsIgnoreCase(u.getScheme()))return;Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);i.setAction(RadioPlaybackService.ACTION_PLAY);i.putExtra(RadioPlaybackService.EXTRA_URL,u.toString());i.putExtra(RadioPlaybackService.EXTRA_TITLE,title==null?"Local track":title);i.putExtra(RadioPlaybackService.EXTRA_SUBTITLE,artist==null?"":artist);i.putExtra("is_local_audio",true);startService(i); } catch(Exception e) { Log.e(TAG,"Could not play local audio",e); }
   }
   @JavascriptInterface public void pause() {
    try { Intent i=new Intent(MainActivity.this,RadioPlaybackService.class);i.setAction(RadioPlaybackService.ACTION_PAUSE);startService(i); }
@@ -168,15 +154,6 @@ public class MainActivity extends Activity {
     }).setNegativeButton("Close",null).show();
    file.delete();
   } catch(Exception e) { Log.e(TAG,"Could not read previous crash report",e); }
- }
-
- @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
-  super.onActivityResult(requestCode,resultCode,data);
-  if((requestCode==AUDIO_PICK_REQUEST||requestCode==COVER_PICK_REQUEST)&&resultCode==RESULT_OK&&data!=null&&data.getData()!=null) {
-   Uri uri=data.getData();try { getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch(Exception e) { Log.w(TAG,"Persist URI permission not available",e); }
-   if(webView!=null) { String value=org.json.JSONObject.quote(uri.toString());if(requestCode==AUDIO_PICK_REQUEST) webView.evaluateJavascript("window.onNativeAudioSelected && window.onNativeAudioSelected("+value+")",null);
-    else webView.evaluateJavascript("window.onNativeCoverSelected && window.onNativeCoverSelected("+value+")",null); }
-  }
  }
 
  @Override public void onBackPressed() {
