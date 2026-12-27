@@ -1,4 +1,4 @@
-name: Build FM + Music installable APK
+name: Build FM Radio installable APK
 
 on:
   push:
@@ -9,9 +9,6 @@ on:
       - "fm-app.html"
       - "fm.js"
       - "fm.css"
-      - "music-app.html"
-      - "music.js"
-      - "music.css"
       - ".github/workflows/test-music-apk.yml"
   pull_request:
     branches:
@@ -52,18 +49,19 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Validate Music JavaScript syntax
-        run: node --check music.js
-
       - name: Build installable release-variant APK
         working-directory: android-fm
         run: gradle --no-daemon :app:assembleRelease
 
-      - name: Verify FM and Music assets are bundled
+      - name: Verify FM assets are bundled
         run: |
           APK="android-fm/app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
-          unzip -l "$APK" | grep -E 'assets/(fm-app.html|fm.js|fm.css|music-app.html|music.js|music.css)'
+          unzip -l "$APK" | grep -E 'assets/(fm-app.html|fm.js|fm.css)'
+          if unzip -l "$APK" | grep -E 'assets/(music-app.html|music.js|music.css)'; then
+            echo "Unexpected Music assets in FM-only APK."
+            exit 1
+          fi
           if unzip -l "$APK" | grep -E 'assets/(index.html|admin.html)'; then
             echo "Unexpected website/admin assets in APK."
             exit 1
@@ -72,7 +70,7 @@ jobs:
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FM-Music-APK-installable
+          name: FM-Radio-APK-installable
           path: android-fm/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
