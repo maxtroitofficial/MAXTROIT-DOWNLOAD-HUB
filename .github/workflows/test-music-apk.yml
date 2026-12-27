@@ -67,10 +67,13 @@ jobs:
             exit 1
           fi
 
+      - name: Rename APK for download
+        run: cp android-fm/app/build/outputs/apk/release/app-release.apk FM-Radio.apk
+
       - name: Upload installable APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: FM-Radio-APK-installable
-          path: android-fm/app/build/outputs/apk/release/app-release.apk
+          path: FM-Radio.apk
           if-no-files-found: error
           retention-days: 14
