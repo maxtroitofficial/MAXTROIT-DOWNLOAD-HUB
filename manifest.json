@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "MY DOWNLOAD HUB",
-  "short_name": "DOWNLOAD HUB",
-  "description": "MY DOWNLOAD HUB for downloads, apps, games, tools and digital resources.",
+  "name": "MAXTROIT OFFICIAL",
+  "short_name": "MAXTROIT",
+  "description": "MAXTROIT OFFICIAL for downloads, apps, games, tools and digital resources.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "theme_color": "#070b16",
   "icons": [
     {
-      "src": "/pwa-icon.svg?v=maxtroit-logo-20261215",
+      "src": "/favicon.svg?v=maxtroit-brand-20261227",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
